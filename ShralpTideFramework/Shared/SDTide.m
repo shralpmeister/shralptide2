@@ -237,7 +237,14 @@
     for (SDTide* tide in tides) {
         SDTideInterval *nextInterval = (SDTideInterval*)(tide.allIntervals).firstObject;
         NSTimeInterval nextIntervalTime = (nextInterval.time).timeIntervalSince1970;
-        if (![tide.stationName isEqualToString:combinedTide.stationName] || (lastIntervalTime > 0 && !(nextIntervalTime - lastIntervalTime == 0))) {
+        if (![tide.stationName isEqualToString:combinedTide.stationName]) {
+            NSException* myException = [NSException
+                                        exceptionWithName:@"InvalidArgumentException"
+                                        reason:@"Tides must be for the same location."
+                                        userInfo:nil];
+            @throw myException;
+        }
+        if (lastIntervalTime > 0 && !(nextIntervalTime - lastIntervalTime == 0)) {
             NSException* myException = [NSException
                                         exceptionWithName:@"InvalidArgumentException"
                                         reason:@"Tides must be consecutive and for the same location."

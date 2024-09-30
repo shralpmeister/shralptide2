@@ -87,13 +87,10 @@ class ConfigHelper: ObservableObject {
         }
 
         // we're ready to go, so lastly set the key preference values
-        self.settings = UserSettings(
-            unitsPref: (groupDefaults.string(forKey: ConfigKeys.units))!,
-            daysPref: groupDefaults.value(forKey: ConfigKeys.days) == nil
-                ? 5 : groupDefaults.integer(forKey: ConfigKeys.days),
-            showsCurrentsPref: groupDefaults.bool(forKey: ConfigKeys.currents),
-            legacyMode: groupDefaults.bool(forKey: ConfigKeys.legacy)
-        )
+        self.settings.unitsPref = groupDefaults.string(forKey: ConfigKeys.units)!
+        self.settings.daysPref = groupDefaults.value(forKey: ConfigKeys.days) == nil ? 5 : groupDefaults.integer(forKey: ConfigKeys.days)
+        self.settings.showsCurrentsPref = groupDefaults.bool(forKey: ConfigKeys.currents)
+        self.settings.legacyMode = groupDefaults.bool(forKey: ConfigKeys.legacy)
 
         self.log.info("Setting daysPref to \(self.settings.daysPref)")
         self.log.info("Setting currentsPref to \(self.settings.showsCurrentsPref ? "YES" : "NO")")

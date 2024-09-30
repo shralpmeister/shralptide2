@@ -44,6 +44,7 @@ struct PadTidesView: View {
         let portraitRatio: CGFloat = 0.3
         let landscapeRatio: CGFloat = 0.45
         let cornerRadius: CGFloat = 3
+        let tideData = appState.tidesForDays[pageIndex]
 
         return GeometryReader { proxy in
             let isPortrait = proxy.size.width < proxy.size.height
@@ -57,17 +58,15 @@ struct PadTidesView: View {
                             .padding(.top)
                             .padding(.leading)
                             .padding(.trailing)
-                        if let tideData = appState.tidesForDays[safe: pageIndex] {
-                          Text(tideData.startTime != nil ? nonMutatingFormatter().string(from: tideData.startTime) : "")
+                        Text(tideData.startTime != nil ? nonMutatingFormatter().string(from: tideData.startTime) : "")
                             .font(.title)
                             .lineLimit(1)
                             .padding(.leading)
                             .padding(.trailing)
                             .minimumScaleFactor(0.2)
-                            if tideData.events != nil {
-                                TideEventsView(tide: tideData)
-                                    .padding()
-                            }
+                        if tideData.events != nil {
+                            TideEventsView(tide: tideData)
+                                .padding()
                         }
                     }
                     .frame(height: proxy.size.height * (isPortrait ? portraitRatio : landscapeRatio))

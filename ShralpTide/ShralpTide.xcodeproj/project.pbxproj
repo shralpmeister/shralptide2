@@ -45,25 +45,18 @@
 		DC1FE87B269BB7860015F6AA /* ChartUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC115DDA25ABDA7000954972 /* ChartUtils.swift */; };
 		DC1FE87D269BC0720015F6AA /* WidgetChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC1FE87C269BC0720015F6AA /* WidgetChartView.swift */; };
 		DC246ADC2615712D0090F38B /* MonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246ADB2615712D0090F38B /* MonthView.swift */; };
-		DC246ADE2615712D0090F38B /* MonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246ADB2615712D0090F38B /* MonthView.swift */; };
 		DC246ADF2615712D0090F38B /* MonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246ADB2615712D0090F38B /* MonthView.swift */; };
 		DC246AE7261A642D0090F38B /* CalendarAppStateInteractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246AE6261A642D0090F38B /* CalendarAppStateInteractor.swift */; };
-		DC246AE9261A642D0090F38B /* CalendarAppStateInteractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246AE6261A642D0090F38B /* CalendarAppStateInteractor.swift */; };
 		DC246AEA261A642D0090F38B /* CalendarAppStateInteractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246AE6261A642D0090F38B /* CalendarAppStateInteractor.swift */; };
 		DC246AEF261A6A630090F38B /* SingleDayTideModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246AEE261A6A630090F38B /* SingleDayTideModel.swift */; };
-		DC246AF1261A6A630090F38B /* SingleDayTideModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246AEE261A6A630090F38B /* SingleDayTideModel.swift */; };
 		DC246AF2261A6A630090F38B /* SingleDayTideModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246AEE261A6A630090F38B /* SingleDayTideModel.swift */; };
 		DC246B02261A73780090F38B /* CalendarDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B01261A73780090F38B /* CalendarDayView.swift */; };
-		DC246B04261A73780090F38B /* CalendarDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B01261A73780090F38B /* CalendarDayView.swift */; };
 		DC246B05261A73780090F38B /* CalendarDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B01261A73780090F38B /* CalendarDayView.swift */; };
 		DC246B0A261A8E720090F38B /* TideEventsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B09261A8E720090F38B /* TideEventsView.swift */; };
-		DC246B0C261A8E720090F38B /* TideEventsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B09261A8E720090F38B /* TideEventsView.swift */; };
 		DC246B0D261A8E720090F38B /* TideEventsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B09261A8E720090F38B /* TideEventsView.swift */; };
 		DC246B1826214ED20090F38B /* LocationDateViewModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B1726214ED20090F38B /* LocationDateViewModifier.swift */; };
-		DC246B1A26214ED20090F38B /* LocationDateViewModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B1726214ED20090F38B /* LocationDateViewModifier.swift */; };
 		DC246B1B26214ED20090F38B /* LocationDateViewModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B1726214ED20090F38B /* LocationDateViewModifier.swift */; };
 		DC246B63262203E70090F38B /* PadTidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B62262203E70090F38B /* PadTidesView.swift */; };
-		DC246B65262203E70090F38B /* PadTidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B62262203E70090F38B /* PadTidesView.swift */; };
 		DC246B66262203E70090F38B /* PadTidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B62262203E70090F38B /* PadTidesView.swift */; };
 		DC25E6C02636870800D214D0 /* Interface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DC25E6BE2636870800D214D0 /* Interface.storyboard */; };
 		DC25E6C22636870900D214D0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC25E6C12636870900D214D0 /* Assets.xcassets */; };
@@ -179,13 +172,6 @@
 			remoteGlobalIDString = DC25E6BB2636870800D214D0;
 			remoteInfo = WatchTides;
 		};
-		DC26BB0024BB807B00453A5F /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = DC26BAE324BB807900453A5F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = DC26BAEE24BB807B00453A5F;
-			remoteInfo = iOS;
-		};
 		DCC85C77267C2916007E0C0B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = DC26BAE324BB807900453A5F /* Project object */;
@@ -203,6 +189,16 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		DC0191692CAA0877008ECA6F /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC0DE77E2592D19800FD75A0 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -252,6 +248,7 @@
 
 /* Begin PBXFileReference section */
 		C1E8CCCD2B10309800393AA8 /* Collection.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Collection.swift; sourceTree = "<group>"; };
+		DC0191662CAA0877008ECA6F /* ShralpTideFramework.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = ShralpTideFramework.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC079F73259BAED800F1CB0E /* InteractiveChartViewModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractiveChartViewModifier.swift; sourceTree = "<group>"; };
 		DC079F7F259C34BB00F1CB0E /* LabeledChartViewModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabeledChartViewModifier.swift; sourceTree = "<group>"; };
 		DC0DE588258C1B6C00FD75A0 /* EnvironmentValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnvironmentValues.swift; sourceTree = "<group>"; };
@@ -716,6 +713,7 @@
 		DCAC203825E8C02100204370 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				DC0191662CAA0877008ECA6F /* ShralpTideFramework.framework */,
 				DCED546727F100E900234DA6 /* ShralpTideFramework.framework */,
 				DCEA8FFE2693B5BE00B8A6C7 /* ShralpTideFramework.framework */,
 				DCAEB5D6269121DA00CA7003 /* ShralpTideFramework.framework */,
@@ -828,11 +826,11 @@
 				DC26BAFB24BB807B00453A5F /* Sources */,
 				DC26BAFC24BB807B00453A5F /* Frameworks */,
 				DC26BAFD24BB807B00453A5F /* Resources */,
+				DC0191692CAA0877008ECA6F /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				DC26BB0124BB807B00453A5F /* PBXTargetDependency */,
 			);
 			name = "Tests iOS";
 			productName = "Tests iOS";
@@ -899,7 +897,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1250;
-				LastUpgradeCheck = 1500;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					DC25E6BB2636870800D214D0 = {
 						CreatedOnToolsVersion = 12.4;
@@ -909,7 +907,6 @@
 					};
 					DC26BAFE24BB807B00453A5F = {
 						CreatedOnToolsVersion = 12.0;
-						TestTargetID = DC26BAEE24BB807B00453A5F;
 					};
 					DC26BB0924BB807B00453A5F = {
 						CreatedOnToolsVersion = 12.0;
@@ -1103,14 +1100,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DC246B65262203E70090F38B /* PadTidesView.swift in Sources */,
 				DC26BB0424BB807B00453A5F /* Tests_iOS.swift in Sources */,
-				DC246ADE2615712D0090F38B /* MonthView.swift in Sources */,
-				DC246B1A26214ED20090F38B /* LocationDateViewModifier.swift in Sources */,
-				DC246AF1261A6A630090F38B /* SingleDayTideModel.swift in Sources */,
-				DC246AE9261A642D0090F38B /* CalendarAppStateInteractor.swift in Sources */,
-				DC246B04261A73780090F38B /* CalendarDayView.swift in Sources */,
-				DC246B0C261A8E720090F38B /* TideEventsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1192,11 +1182,6 @@
 			target = DC25E6BB2636870800D214D0 /* WatchTides */;
 			targetProxy = DC25E6E02636870900D214D0 /* PBXContainerItemProxy */;
 		};
-		DC26BB0124BB807B00453A5F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = DC26BAEE24BB807B00453A5F /* ShralpTide2 */;
-			targetProxy = DC26BB0024BB807B00453A5F /* PBXContainerItemProxy */;
-		};
 		DCC85C78267C2916007E0C0B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			platformFilter = ios;
@@ -1236,7 +1221,6 @@
 		DC25E6E82636870900D214D0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_COMPLICATION_NAME = Complication;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1262,7 +1246,6 @@
 		DC25E6E92636870900D214D0 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_COMPLICATION_NAME = Complication;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1418,7 +1401,6 @@
 		DC26BB1A24BB807B00453A5F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ShralpTide2/ShralpTide.entitlements;
@@ -1458,7 +1440,6 @@
 		DC26BB1B24BB807B00453A5F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ShralpTide2/ShralpTide.entitlements;
@@ -1498,11 +1479,10 @@
 		DC26BB2024BB807B00453A5F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = "Tests iOS/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1510,21 +1490,20 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.shralpsoftware.Tests-iOS";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = iOS;
 			};
 			name = Debug;
 		};
 		DC26BB2124BB807B00453A5F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = "Tests iOS/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1532,10 +1511,10 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.shralpsoftware.Tests-iOS";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = iOS;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -1543,7 +1522,6 @@
 		DC26BB2324BB807B00453A5F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				DEAD_CODE_STRIPPING = YES;
@@ -1554,7 +1532,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.15;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.shralpsoftware.Tests-macOS";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1566,7 +1544,6 @@
 		DC26BB2424BB807B00453A5F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				DEAD_CODE_STRIPPING = YES;
@@ -1577,7 +1554,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.15;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.shralpsoftware.Tests-macOS";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;

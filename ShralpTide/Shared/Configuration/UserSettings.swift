@@ -4,11 +4,14 @@
 //
 //  Created by Michael Parlee on 7/15/21.
 //
-struct UserSettings: Equatable {
-    let unitsPref: String
-    let daysPref: Int
-    let showsCurrentsPref: Bool
-    let legacyMode: Bool
+import Foundation
+import SwiftUI
+
+class UserSettings: ObservableObject {
+    @Published var unitsPref: String
+    @Published var daysPref: Int
+    @Published var showsCurrentsPref: Bool
+    @Published var legacyMode: Bool
 
     init(
         unitsPref: String = "US",

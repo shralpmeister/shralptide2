@@ -101,7 +101,7 @@ static void setHarmonicsFilePaths();
         }
         
         Timestamp startTime = (time_t)[fromDate timeIntervalSince1970];
-        Timestamp endTime = (time_t)[toDate timeIntervalSince1970] + 1;
+        Timestamp endTime = (time_t)[toDate timeIntervalSince1970] + 60;
         
         NSArray *events = tideEventsForLocation(location, Interval (interval), startTime, endTime, units);
         

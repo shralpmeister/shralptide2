@@ -42,6 +42,10 @@ struct TideEventsView: View {
     // Ensures there are always 4 events in the array. For layout. Otheriwse the layout
     // spaces the rows to use available space.
     func convertEvents(_ events: [SDTideEvent]) -> [SDTideEvent] {
+        var events = events
+        if events.count > 4 {
+            events = Array(events[0 ..< 4])
+        }
         var result = [SDTideEvent(), SDTideEvent(), SDTideEvent(), SDTideEvent()]
         if events.count > 0 {
             result[0 ..< events.count] = events[0 ..< events.count]
