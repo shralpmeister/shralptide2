@@ -283,6 +283,12 @@ struct TideWidgetEntryView : View {
 //                }
 //            }
 //            .widgetURL(URL(string:"shralp:location?name=\(entry.fullLocationName.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? "none")"))
+        case .accessoryCircular:
+            fatalError("Unhandled widget family \(family)")
+        case .accessoryRectangular:
+            fatalError("Unhandled widget family \(family)")
+        case .accessoryInline:
+            fatalError("Unhandled widget family \(family)")
         @unknown default:
             fatalError("Unhandled widget family \(family)")
         }
@@ -296,6 +302,7 @@ struct TideWidget: Widget {
         IntentConfiguration(kind: kind, intent: SelectLocationIntent.self, provider: Provider()) { entry in
             TideWidgetEntryView(entry: entry)
         }
+        .contentMarginsDisabledIfAvailable()
         .configurationDisplayName("widget-title")
         .description("widget-desc")
         #if os(watchOS)
@@ -303,6 +310,21 @@ struct TideWidget: Widget {
         #else
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         #endif
+    }
+}
+
+extension WidgetConfiguration
+{
+    func contentMarginsDisabledIfAvailable() -> some WidgetConfiguration
+    {
+        if #available(iOSApplicationExtension 17.0, *)
+        {
+            return self.contentMarginsDisabled()
+        }
+        else
+        {
+            return self
+        }
     }
 }
 
