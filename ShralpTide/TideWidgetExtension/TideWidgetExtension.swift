@@ -135,8 +135,8 @@ struct TideWidgetEntryView : View {
                         .font(.largeTitle)
                         .fontWeight(.bold)
                         .minimumScaleFactor(0.5)
-                    if entry.nextEvent != nil {
-                        Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat)")
+                    if let nextEvent = entry.nextEvent {
+                        Text("\(String.tideFormatString(value: nextEvent.eventHeight, units: entry.units)) \(nextEvent.eventTimeNativeFormat)")
                             .minimumScaleFactor(0.5)
                     }
                 }
@@ -157,8 +157,8 @@ struct TideWidgetEntryView : View {
                     Text(String.tideFormatString(value: entry.height, units: entry.units) + String.directionIndicator(entry.direction))
                         .font(.system(size: 50))
                         .fontWeight(.bold)
-                    if entry.nextEvent != nil {
-                        Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat)")
+                    if let nextEvent = entry.nextEvent {
+                        Text("\(String.tideFormatString(value: nextEvent.eventHeight, units: entry.units)) \(nextEvent.eventTimeNativeFormat)")
                     }
                 }
                 .padding()
@@ -174,12 +174,12 @@ struct TideWidgetEntryView : View {
                     VStack(alignment: .leading) {
                         Text(entry.shortLocationName).multilineTextAlignment(.center)
                             .font(.title2)
-                        if entry.nextEvent != nil {
+                        if let nextEvent = entry.nextEvent {
                             Text(String.tideFormatString(value: entry.height, units: entry.units) + String.directionIndicator(entry.direction))
                                 .fontWeight(.bold)
                                 .font(.system(size: 50))
                                 .minimumScaleFactor(0.5)
-                            Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat)")
+                            Text("\(String.tideFormatString(value: nextEvent.eventHeight, units: entry.units)) \(nextEvent.eventTimeNativeFormat)")
                                 .font(.title3)
                         }
                     }
@@ -218,12 +218,12 @@ struct TideWidgetEntryView : View {
                     VStack(alignment: .leading) {
                         Text(entry.shortLocationName).multilineTextAlignment(.center)
                             .font(.title2)
-                        if entry.nextEvent != nil {
+                        if let nextEvent = entry.nextEvent {
                             Text(String.tideFormatString(value: entry.height, units: entry.units) + String.directionIndicator(entry.direction))
                                 .fontWeight(.bold)
                                 .font(.system(size: 50))
                                 .minimumScaleFactor(0.5)
-                            Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat)")
+                            Text("\(String.tideFormatString(value: nextEvent.eventHeight, units: entry.units)) \(nextEvent.eventTimeNativeFormat)")
                                 .font(.title3)
                         }
                     }

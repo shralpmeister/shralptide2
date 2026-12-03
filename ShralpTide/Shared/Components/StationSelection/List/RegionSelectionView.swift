@@ -20,7 +20,7 @@ struct RegionSelectionView: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             let interactor = config.settings.legacyMode ? legacyInteractor : standardInteractor
             RegionListView(regions: interactor.countries(), activeSheet: $activeSheet)
                 .navigationTitle(Text("Country"))

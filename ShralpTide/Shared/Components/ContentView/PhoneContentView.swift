@@ -15,7 +15,6 @@ struct PhoneContentView: View {
     @State private var showingFavorites = false
     @State private var pageIndex: Int = 0
     @State private var cursorLocation: CGPoint = .zero
-    @GestureState private var translation: CGFloat = 0
 
     var body: some View {
         return GeometryReader { proxy in
@@ -78,9 +77,6 @@ struct PhoneContentView: View {
                 let pressDrag = pressGesture.sequenced(before: dragGesture)
 
                 let swipeDrag = DragGesture()
-                    .updating(self.$translation) { value, state, _ in
-                        state = value.translation.width
-                    }
                     .onEnded { value in
                         let offset = value.translation.width / proxy.size.width
                         let newIndex = offset > 0 ? pageIndex - 1 : pageIndex + 1

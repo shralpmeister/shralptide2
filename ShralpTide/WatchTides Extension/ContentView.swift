@@ -21,7 +21,7 @@ struct ContentView: View {
                 .padding()
                 .background(RoundedRectangle(cornerRadius: 5).fill(Color.gray))
         } else {
-            NavigationView {
+            NavigationStack {
                 List {
                     NavigationLink(extDelegate.tides?.shortLocationName ?? "No station selected", destination: StationSelectionView())
                         .lineLimit(2)

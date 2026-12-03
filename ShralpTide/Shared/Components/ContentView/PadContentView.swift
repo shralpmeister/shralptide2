@@ -20,8 +20,6 @@ struct PadContentView: View {
     @State private var pageIndex: Int = 0
     @State private var selectedTideDay: SingleDayTideModel? = nil
 
-    @GestureState private var translation: CGFloat = 0
-
     var body: some View {
         VStack {
             ZStack(alignment: .trailing) {

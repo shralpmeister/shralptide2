@@ -11,8 +11,6 @@ struct PagerView<Content: View>: View {
     @Binding private var currentIndex: Int
     private let content: Content
 
-    @GestureState private var translation: CGFloat = 0
-
     init(pageCount: Int, currentIndex: Binding<Int>, @ViewBuilder content: () -> Content) {
         self.pageCount = pageCount
         _currentIndex = currentIndex
@@ -24,7 +22,6 @@ struct PagerView<Content: View>: View {
             self.content
                 .frame(width: geometry.size.width, alignment: .leading)
                 .offset(x: -CGFloat(self.currentIndex) * geometry.size.width)
-                .offset(x: self.translation)
                 .animation(.interactiveSpring(response: 0.3), value: self.currentIndex)
         }
     }
