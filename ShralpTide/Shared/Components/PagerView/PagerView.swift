@@ -25,7 +25,7 @@ struct PagerView<Content: View>: View {
                 .frame(width: geometry.size.width, alignment: .leading)
                 .offset(x: -CGFloat(self.currentIndex) * geometry.size.width)
                 .offset(x: self.translation)
-                .animation(.interactiveSpring(response: 0.3))
+                .animation(.interactiveSpring(response: 0.3), value: self.translation)
         }
     }
 }
