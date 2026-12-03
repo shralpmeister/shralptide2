@@ -25,18 +25,22 @@ struct StationDetailView: View {
                     .minimumScaleFactor(0.6)
                     .padding()
                 Map(
-                    coordinateRegion: .constant(
-                        MKCoordinateRegion(
-                            center: selectedLocation.coordinate,
-                            latitudinalMeters: 5000, longitudinalMeters: 5000
-                        )),
-                    interactionModes: MapInteractionModes(),
-                    showsUserLocation: false,
-                    annotationItems: [selectedLocation],
-                    annotationContent: { item in
-                        MapPin(coordinate: item.coordinate, tint: item.isPrimary ? .green : .red)
-                    }
-                )
+                    position: .constant(
+                        MapCameraPosition.region(
+                            MKCoordinateRegion(
+                                center: selectedLocation.coordinate,
+                                latitudinalMeters: 5000, longitudinalMeters: 5000
+                            )
+                        )
+                    ),
+                    interactionModes: []
+                ) {
+                    Marker(
+                        selectedLocation.title ?? "",
+                        coordinate: selectedLocation.coordinate
+                    )
+                    .tint(selectedLocation.isPrimary ? .green : .red)
+                }
                 .padding()
                 .frame(height: 200)
                 VStack(alignment: .center, spacing: 11) {

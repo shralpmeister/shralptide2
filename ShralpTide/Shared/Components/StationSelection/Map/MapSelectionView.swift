@@ -30,7 +30,7 @@ struct MapSelectionView: View {
     )
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 VStack {
                     StationMapView(
@@ -60,14 +60,12 @@ struct MapSelectionView: View {
                             }
                         }
                     }
-                    NavigationLink(
-                        "",
-                        destination: StationDetailView(
+                    .navigationDestination(isPresented: $showingStationDetail) {
+                        StationDetailView(
                             activeSheet: $activeSheet,
                             selectedLocation: $selectedLocation
-                        ),
-                        isActive: $showingStationDetail
-                    )
+                        )
+                    }
                 }
             }
         }
