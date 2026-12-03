@@ -47,7 +47,7 @@ struct SunMoonLabelsChartViewModifier: ViewModifier {
                                         / ChartConstants.secondsPerMinute
                                 let x = CGFloat(minute) * dim.xratio
 
-                                Text(timeFormatter.string(from: event.eventTime))
+                                Text(timeFormatter.string(from: event.eventTime!))
                                     .font(.footnote)
                                     .fontWeight(.bold)
                                     .minimumScaleFactor(0.5)
@@ -66,7 +66,7 @@ struct SunMoonLabelsChartViewModifier: ViewModifier {
                                         / ChartConstants.secondsPerMinute
                                 let x = CGFloat(minute) * dim.xratio
 
-                                Text(timeFormatter.string(from: event.eventTime))
+                                Text(timeFormatter.string(from: event.eventTime!))
                                     .font(.footnote)
                                     .fontWeight(.bold)
                                     .minimumScaleFactor(0.5)

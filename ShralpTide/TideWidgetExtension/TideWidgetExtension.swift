@@ -136,7 +136,7 @@ struct TideWidgetEntryView : View {
                         .fontWeight(.bold)
                         .minimumScaleFactor(0.5)
                     if entry.nextEvent != nil {
-                        Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat ?? "")")
+                        Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat)")
                             .minimumScaleFactor(0.5)
                     }
                 }
@@ -158,7 +158,7 @@ struct TideWidgetEntryView : View {
                         .font(.system(size: 50))
                         .fontWeight(.bold)
                     if entry.nextEvent != nil {
-                        Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat ?? "")")
+                        Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat)")
                     }
                 }
                 .padding()
@@ -179,7 +179,7 @@ struct TideWidgetEntryView : View {
                                 .fontWeight(.bold)
                                 .font(.system(size: 50))
                                 .minimumScaleFactor(0.5)
-                            Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat ?? "")")
+                            Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat)")
                                 .font(.title3)
                         }
                     }
@@ -190,7 +190,7 @@ struct TideWidgetEntryView : View {
                     VStack(alignment: .leading) {
                         ForEach(entry.tide.events(forDay: entry.date), id: \.eventTime) { event in
                             HStack {
-                                Text(event.eventTime, style: .time)
+                                Text(event.eventTime ?? entry.date, style: .time)
                                     .frame(maxWidth: 90, alignment: .trailing)
                                 Spacer()
                                 Text(event.eventTypeDescription)
@@ -223,7 +223,7 @@ struct TideWidgetEntryView : View {
                                 .fontWeight(.bold)
                                 .font(.system(size: 50))
                                 .minimumScaleFactor(0.5)
-                            Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat ?? "")")
+                            Text("\(String.tideFormatString(value: entry.nextEvent!.eventHeight, units: entry.units)) \(entry.nextEvent!.eventTimeNativeFormat)")
                                 .font(.title3)
                         }
                     }
@@ -234,7 +234,7 @@ struct TideWidgetEntryView : View {
                     VStack(alignment: .leading) {
                         ForEach(entry.tide.events(forDay: entry.date), id: \.eventTime) { event in
                             HStack {
-                                Text(event.eventTime, style: .time)
+                                Text(event.eventTime ?? entry.date, style: .time)
                                     .frame(maxWidth: 90, alignment: .trailing)
                                 Spacer()
                                 Text(event.eventTypeDescription)

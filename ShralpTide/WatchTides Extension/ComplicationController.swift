@@ -81,7 +81,7 @@ class ComplicationController: NSObject, CLKComplicationDataSource {
             let nextTide = try tide.nextTide(from: interval.time)
             let nextTideTextProvider = CLKSimpleTextProvider(text: String.tideFormatStringSmall(value: nextTide.eventHeight, units: units))
             nextTideTextProvider.tintColor = .green
-            let timeToNextTideTextProvider = CLKRelativeDateTextProvider(date: nextTide.eventTime, style: .naturalAbbreviated, units: NSCalendar.Unit([.hour, .minute]))
+            let timeToNextTideTextProvider = CLKRelativeDateTextProvider(date: nextTide.eventTime!, style: .naturalAbbreviated, units: NSCalendar.Unit([.hour, .minute]))
             textProvider = CLKTextProvider(format: "%@ → %@", currentTideTextProvider, nextTideTextProvider)
             textProvider = CLKTextProvider(format: "%@ %@", textProvider!, timeToNextTideTextProvider)
         } catch {
@@ -103,7 +103,7 @@ class ComplicationController: NSObject, CLKComplicationDataSource {
             let nextTide = try tide.nextTide(from: interval.time)
             let nextTideTextProvider = CLKSimpleTextProvider(text: String.tideFormatStringSmall(value: nextTide.eventHeight, units: units))
             nextTideTextProvider.tintColor = .green
-            let timeToNextTideTextProvider = CLKRelativeDateTextProvider(date: nextTide.eventTime, style: .naturalAbbreviated, units: NSCalendar.Unit([.hour, .minute]))
+            let timeToNextTideTextProvider = CLKRelativeDateTextProvider(date: nextTide.eventTime!, style: .naturalAbbreviated, units: NSCalendar.Unit([.hour, .minute]))
             body1TextProvider = CLKTextProvider(format: "%s → %s", [currentTideTextProvider, nextTideTextProvider])
             body1TextProvider = CLKTextProvider(format: "%s %s", [body1TextProvider!, timeToNextTideTextProvider])
         } catch {

@@ -54,6 +54,7 @@ extension String {
     }
 
     static func localizedTime(tideEvent: SDTideEvent) -> String {
-        return DateFormatter.localizedString(from: tideEvent.eventTime, dateStyle: .none, timeStyle: .short)
+        guard let eventTime = tideEvent.eventTime else { return "" }
+        return DateFormatter.localizedString(from: eventTime, dateStyle: .none, timeStyle: .short)
     }
 }

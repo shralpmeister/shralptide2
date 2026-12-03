@@ -40,7 +40,7 @@ struct ContentView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 5))
 
                     let todaysEvents = extDelegate.tides?.events.filter { event in
-                        event.eventTime.startOfDay() == today.startOfDay()
+                        event.eventTime?.startOfDay() == today.startOfDay()
                     }
 
                     ForEach(todaysEvents!, id: \.eventTime) { event in

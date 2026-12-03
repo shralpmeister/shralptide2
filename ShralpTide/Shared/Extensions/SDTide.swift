@@ -47,7 +47,7 @@ enum TideError: Error {
 
 extension SDTide {
     func nextTide(from date: Date) throws -> SDTideEvent {
-        guard let nextEvent = (events.filter { date.timeIntervalSince1970 < $0.eventTime.timeIntervalSince1970 }.first) else { throw TideError.notFound }
+        guard let nextEvent = (events.filter { date.timeIntervalSince1970 < ($0.eventTime?.timeIntervalSince1970 ?? .infinity) }.first) else { throw TideError.notFound }
         return nextEvent
     }
 }

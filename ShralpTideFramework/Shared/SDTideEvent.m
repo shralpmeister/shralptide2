@@ -102,20 +102,20 @@
 	NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
 	formatter.timeStyle = NSDateFormatterShortStyle;
 	NSString *fTime = [formatter stringFromDate:self.eventTime];
-    return fTime;
+    return fTime ?: @"";
 }
 
 -(NSString *)eventTimeString24HR {
 	NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
 	formatter.dateFormat = @"HH:mm";
     NSString *fTime = [formatter stringFromDate:self.eventTime];
-    return fTime;
+    return fTime ?: @"";
 }
 -(NSString *)eventTimeString12HR {
 	NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
 	formatter.dateFormat = @"HH:mm pm";
     NSString *fTime = [formatter stringFromDate:self.eventTime];
-	return fTime;	
+	return fTime ?: @"";
 }
 
 -(NSString*)description {

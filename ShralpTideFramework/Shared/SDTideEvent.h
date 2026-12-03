@@ -26,6 +26,8 @@ typedef NS_ENUM(NSInteger,SDTideState) {max, min, slackrise, slackfall, markrise
     sunrise, sunset, moonrise, moonset, newmoon, firstquarter, fullmoon,
     lastquarter, rawreading};
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface SDTideEvent : NSObject
 
 -(instancetype)initWithTime:(NSDate *)t Event:(SDTideState)e andHeight:(float)f;
@@ -35,8 +37,12 @@ typedef NS_ENUM(NSInteger,SDTideState) {max, min, slackrise, slackfall, markrise
 @property (NS_NONATOMIC_IOSONLY, readonly, copy) NSString *eventTimeString12HR;
 @property (NS_NONATOMIC_IOSONLY, readonly, copy) NSString *eventTimeString24HR;
 
-@property (nonatomic,strong) NSDate *eventTime;
+/* Nullable: placeholder instances created for layout have no event time. */
+@property (nonatomic,strong,nullable) NSDate *eventTime;
 @property (assign) SDTideState eventType;
 @property (assign) float eventHeight;
-@property (nonatomic,copy) NSString *units;
+/* Nullable: not every code path assigns units, and -description guards for nil. */
+@property (nonatomic,copy,nullable) NSString *units;
 @end
+
+NS_ASSUME_NONNULL_END
