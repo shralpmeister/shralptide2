@@ -82,7 +82,7 @@ struct Cursor: View {
         Rectangle()
             .fill(Color.red)
             .frame(width: 4.0, height: height)
-            .animation(.interactiveSpring(response: 0.3, dampingFraction: 0.6, blendDuration: 0))
+            .animation(.interactiveSpring(response: 0.3, dampingFraction: 0.6, blendDuration: 0), value: height)
     }
 }
 

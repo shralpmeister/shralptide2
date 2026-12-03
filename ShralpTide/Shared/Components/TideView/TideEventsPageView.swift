@@ -35,7 +35,6 @@ struct TideEventsPageView: View {
                             tide: tide,
                             showZero: true
                         )
-                        .animation(.none)
                         .modifier(SunMoonLabelsChartViewModifier(tide: tide))
                         .frame(width: UIScreen.main.bounds.width, height: proxy.size.height * 0.18)
                         TideEventsView(tide: tide)

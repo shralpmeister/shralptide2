@@ -90,6 +90,6 @@ struct SmallCursor: View {
         Rectangle()
             .fill(Color.red)
             .frame(width: 2.0, height: height)
-            .animation(.interactiveSpring())
+            .animation(.interactiveSpring(), value: height)
     }
 }
