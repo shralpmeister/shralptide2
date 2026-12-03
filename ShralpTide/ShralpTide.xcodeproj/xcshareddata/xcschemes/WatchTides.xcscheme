@@ -61,7 +61,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DC25E6BB2636870800D214D0"
             BuildableName = "WatchTides.app"
-            BlueprintName = "WatchTides"
             ReferencedContainer = "container:ShralpTide.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -85,7 +84,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DC25E6BB2636870800D214D0"
             BuildableName = "WatchTides.app"
-            BlueprintName = "WatchTides"
             ReferencedContainer = "container:ShralpTide.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
