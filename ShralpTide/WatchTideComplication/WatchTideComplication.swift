@@ -122,46 +122,85 @@ struct Provider: TimelineProvider {
 
 // MARK: - Chart
 
-/// Tide graph drawn so its alpha channel *is* the curve. Faces that tint
-/// complications use the alpha as a mask, so an opaque background would paint
-/// a solid block; a stroked line plus a translucent fill reads correctly both
-/// on tinted faces and, at full strength, on colour faces.
-private struct TideGraph: View {
-    let tide: SDTide
+/// Precomputed geometry for the complication graph.
+private struct TideLayout {
+    let width: CGFloat
+    let height: CGFloat
+    let points: [CGPoint]
+    let sunRanges: [(CGFloat, CGFloat)]
+    let moonRanges: [(CGFloat, CGFloat)]
+    let cursorX: CGFloat?
 
-    var body: some View {
-        GeometryReader { geo in
-            let points = normalizedPoints(in: geo.size)
-            ZStack {
-                filledArea(points, height: geo.size.height)
-                    .fill(Color.primary.opacity(0.25))
-                line(points)
-                    .stroke(
-                        Color.primary,
-                        style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
-                    )
-            }
+    init(tide: SDTide, date: Date, size: CGSize) {
+        width = size.width
+        height = size.height
+
+        let start = date.startOfDay()  // anchor to the day, not tide.startTime
+        let hours = 24  // a full day, not hoursToPlot() (hours elapsed in day)
+        let totalSeconds = Double(hours) * 3600
+        let startSeconds = start.timeIntervalSince1970
+
+        func xFraction(_ time: Date) -> CGFloat {
+            let fraction = (time.timeIntervalSince1970 - startSeconds) / totalSeconds
+            return CGFloat(min(max(fraction, 0), 1))
         }
-        .accessibilityHidden(true)
-    }
 
-    private func normalizedPoints(in size: CGSize) -> [CGPoint] {
-        let intervals = tide.allIntervals ?? []
-        guard !intervals.isEmpty else { return [] }
+        let dayEnd = startSeconds + totalSeconds
+        let intervals = (tide.allIntervals ?? []).filter {
+            let time = $0.time.timeIntervalSince1970
+            return time >= startSeconds && time < dayEnd
+        }
         let heights = intervals.map { Double($0.height) }
         let low = heights.min() ?? 0
         let high = heights.max() ?? 1
         let span = max(high - low, 0.0001)
-        let lastIndex = max(intervals.count - 1, 1)
-        return intervals.enumerated().map { index, interval in
+
+        points = intervals.map { interval in
             CGPoint(
-                x: size.width * CGFloat(index) / CGFloat(lastIndex),
+                x: size.width * xFraction(interval.time),
                 y: size.height * (1 - CGFloat((Double(interval.height) - low) / span))
             )
         }
+
+        sunRanges = Self.ranges(
+            from: tide.sunriseSunsetEvents ?? [], rise: .sunrise, set: .sunset,
+            start: start, totalSeconds: totalSeconds, width: size.width
+        )
+        moonRanges = Self.ranges(
+            from: tide.moonriseMoonsetEvents ?? [], rise: .moonrise, set: .moonset,
+            start: start, totalSeconds: totalSeconds, width: size.width
+        )
+        cursorX = size.width * xFraction(date)
     }
 
-    private func line(_ points: [CGPoint]) -> Path {
+    private static func ranges(
+        from events: [SDTideEvent],
+        rise: SDTideState,
+        set: SDTideState,
+        start: Date,
+        totalSeconds: Double,
+        width: CGFloat
+    ) -> [(CGFloat, CGFloat)] {
+        func x(_ time: Date) -> CGFloat {
+            let fraction = (time.timeIntervalSince1970 - start.timeIntervalSince1970) / totalSeconds
+            return width * CGFloat(min(max(fraction, 0), 1))
+        }
+
+        var result: [(CGFloat, CGFloat)] = []
+        var riseTime: Date?
+        for event in events {
+            guard let time = event.eventTime else { continue }
+            if event.eventType == rise {
+                riseTime = time
+            } else if event.eventType == set, let begin = riseTime {
+                result.append((x(begin), x(time)))
+                riseTime = nil
+            }
+        }
+        return result
+    }
+
+    var linePath: Path {
         Path { path in
             guard let first = points.first else { return }
             path.move(to: first)
@@ -171,7 +210,7 @@ private struct TideGraph: View {
         }
     }
 
-    private func filledArea(_ points: [CGPoint], height: CGFloat) -> Path {
+    var areaPath: Path {
         Path { path in
             guard let first = points.first, let last = points.last else { return }
             path.move(to: CGPoint(x: first.x, y: height))
@@ -182,6 +221,61 @@ private struct TideGraph: View {
             path.addLine(to: CGPoint(x: last.x, y: height))
             path.closeSubpath()
         }
+    }
+
+    func bandPath(_ ranges: [(CGFloat, CGFloat)]) -> Path {
+        Path { path in
+            for range in ranges where range.1 > range.0 {
+                path.addRect(CGRect(x: range.0, y: 0, width: range.1 - range.0, height: height))
+            }
+        }
+    }
+
+    var cursorPath: Path {
+        Path { path in
+            guard let x = cursorX else { return }
+            path.move(to: CGPoint(x: x, y: 0))
+            path.addLine(to: CGPoint(x: x, y: height))
+        }
+    }
+}
+
+/// Tide graph for the complication. Safe custom drawing (no force unwraps in
+/// the widget's render path) with two presentations:
+///  - full colour faces: the app's colours — cyan tide fill, daylight and
+///    moonlight bands, red "now" cursor
+///  - tinted faces: minimal decoration, just shades of the tint (their alpha is
+///    used as a mask, so bands would read as grey blocks)
+private struct TideGraph: View {
+    let tide: SDTide
+    let date: Date
+
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    private var isFullColor: Bool { renderingMode == .fullColor }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let layout = TideLayout(tide: tide, date: Date(), size: proxy.size)
+            ZStack {
+                if isFullColor {
+                    layout.bandPath(layout.sunRanges)
+                        .fill(Color(red: 0.04, green: 0.27, blue: 0.61))
+                    layout.bandPath(layout.moonRanges)
+                        .fill(Color.white.opacity(0.20))
+                }
+                layout.areaPath
+                    .fill(isFullColor ? Color(red: 0, green: 1, blue: 1).opacity(0.7)
+                                      : Color.primary.opacity(0.18))
+                layout.linePath
+                    .stroke(isFullColor ? Color(red: 0, green: 1, blue: 1) : Color.primary,
+                            style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+                layout.cursorPath
+                    .stroke(isFullColor ? Color.red : Color.primary.opacity(0.7),
+                            lineWidth: isFullColor ? 1.5 : 1)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -233,7 +327,7 @@ struct WatchTideComplicationEntryView: View {
     }
 
     private var circular: some View {
-        TideGraph(tide: entry.tide)
+        TideGraph(tide: entry.tide, date: entry.date)
     }
 
     private var rectangular: some View {
@@ -242,7 +336,7 @@ struct WatchTideComplicationEntryView: View {
                 .font(.caption2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            TideGraph(tide: entry.tide)
+            TideGraph(tide: entry.tide, date: entry.date)
         }
     }
 
