@@ -224,9 +224,10 @@ private struct TideLayout {
         }
     }
 
-    /// Tide area closed against the zero baseline, matching the app's fill.
+    /// Tide area closed at the bottom of the plot, as the app's drawTideLevel
+    /// does — the zero line is drawn on top and can sit above the fill's base.
     var areaPath: Path {
-        let floor = baselineY ?? height
+        let floor = height
         return Path { path in
             guard let first = points.first, let last = points.last else { return }
             path.move(to: CGPoint(x: first.x, y: floor))
