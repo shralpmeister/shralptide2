@@ -7,6 +7,10 @@
 //  ChartView/WatchChartView the full-screen watch app draws, with the tide
 //  text above the graph, mirroring the old graphic* templates.
 //
+//  Accessory widgets render in a vibrant mode that flattens full-colour fills
+//  (the chart's black background became white, swallowing the curve), so the
+//  chart is rasterised and requested in full colour where the OS supports it.
+//
 
 import WidgetKit
 import SwiftUI
@@ -116,6 +120,65 @@ struct Provider: TimelineProvider {
     }
 }
 
+// MARK: - Chart
+
+/// The app's chart, rasterised so accessory rendering can keep its colours.
+private struct TideChart: View {
+    let tide: SDTide
+    let time: Date
+
+    var body: some View {
+        GeometryReader { proxy in
+            if #available(watchOS 11.0, *), let image = Self.render(tide: tide, time: time, size: proxy.size) {
+                image
+                    .resizable()
+                    .widgetAccentedRenderingMode(.fullColor)
+                    .scaledToFill()
+            } else {
+                TideOutline(tide: tide)
+            }
+        }
+    }
+
+    @MainActor
+    private static func render(tide: SDTide, time: Date, size: CGSize) -> Image? {
+        guard size.width > 1, size.height > 1 else { return nil }
+        let renderer = ImageRenderer(
+            content: WatchChartView(tide: tide, time: time)
+                .frame(width: size.width, height: size.height)
+        )
+        renderer.scale = 2
+        guard let rendered = renderer.uiImage else { return nil }
+        return Image(uiImage: rendered)
+    }
+}
+
+/// Monochrome outline used where full-colour rendering isn't available.
+private struct TideOutline: View {
+    let tide: SDTide
+
+    var body: some View {
+        GeometryReader { geo in
+            let intervals = tide.allIntervals ?? []
+            let lastIndex = max(intervals.count - 1, 1)
+            let heights = intervals.map { Double($0.height) }
+            let low = heights.min() ?? 0
+            let high = heights.max() ?? 1
+            let span = max(high - low, 0.0001)
+
+            Path { path in
+                for (index, interval) in intervals.enumerated() {
+                    let x = geo.size.width * CGFloat(index) / CGFloat(lastIndex)
+                    let y = geo.size.height * (1 - CGFloat((Double(interval.height) - low) / span))
+                    let point = CGPoint(x: x, y: y)
+                    index == 0 ? path.move(to: point) : path.addLine(to: point)
+                }
+            }
+            .stroke(Color.primary, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+        }
+    }
+}
+
 // MARK: - Views
 
 struct WatchTideComplicationEntryView: View {
@@ -164,7 +227,7 @@ struct WatchTideComplicationEntryView: View {
     }
 
     private var circular: some View {
-        WatchChartView(tide: entry.tide, time: entry.date)
+        TideChart(tide: entry.tide, time: entry.date)
     }
 
     private var rectangular: some View {
@@ -173,7 +236,7 @@ struct WatchTideComplicationEntryView: View {
                 .font(.caption2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            WatchChartView(tide: entry.tide, time: entry.date)
+            TideChart(tide: entry.tide, time: entry.date)
         }
     }
 
@@ -199,7 +262,12 @@ struct WatchTideComplication: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
-            WatchTideComplicationEntryView(entry: entry)
+            if #available(watchOS 10.0, *) {
+                WatchTideComplicationEntryView(entry: entry)
+                    .containerBackground(for: .widget) { AccessoryWidgetBackground() }
+            } else {
+                WatchTideComplicationEntryView(entry: entry)
+            }
         }
         .configurationDisplayName("Tide")
         .description("Current tide height, next event and the day's tide graph.")
