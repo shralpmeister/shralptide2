@@ -364,7 +364,7 @@ struct WatchTideComplicationEntryView: View {
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(headerText)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             TideGraph(tide: entry.tide, date: entry.date)
