@@ -122,59 +122,65 @@ struct Provider: TimelineProvider {
 
 // MARK: - Chart
 
-/// The app's chart, rasterised so accessory rendering can keep its colours.
-private struct TideChart: View {
-    let tide: SDTide
-    let time: Date
-
-    var body: some View {
-        GeometryReader { proxy in
-            if #available(watchOS 11.0, *), let image = Self.render(tide: tide, time: time, size: proxy.size) {
-                image
-                    .resizable()
-                    .widgetAccentedRenderingMode(.fullColor)
-                    .scaledToFill()
-            } else {
-                TideOutline(tide: tide)
-            }
-        }
-    }
-
-    @MainActor
-    private static func render(tide: SDTide, time: Date, size: CGSize) -> Image? {
-        guard size.width > 1, size.height > 1 else { return nil }
-        let renderer = ImageRenderer(
-            content: WatchChartView(tide: tide, time: time)
-                .frame(width: size.width, height: size.height)
-        )
-        renderer.scale = 2
-        guard let rendered = renderer.uiImage else { return nil }
-        return Image(uiImage: rendered)
-    }
-}
-
-/// Monochrome outline used where full-colour rendering isn't available.
-private struct TideOutline: View {
+/// Tide graph drawn so its alpha channel *is* the curve. Faces that tint
+/// complications use the alpha as a mask, so an opaque background would paint
+/// a solid block; a stroked line plus a translucent fill reads correctly both
+/// on tinted faces and, at full strength, on colour faces.
+private struct TideGraph: View {
     let tide: SDTide
 
     var body: some View {
         GeometryReader { geo in
-            let intervals = tide.allIntervals ?? []
-            let lastIndex = max(intervals.count - 1, 1)
-            let heights = intervals.map { Double($0.height) }
-            let low = heights.min() ?? 0
-            let high = heights.max() ?? 1
-            let span = max(high - low, 0.0001)
-
-            Path { path in
-                for (index, interval) in intervals.enumerated() {
-                    let x = geo.size.width * CGFloat(index) / CGFloat(lastIndex)
-                    let y = geo.size.height * (1 - CGFloat((Double(interval.height) - low) / span))
-                    let point = CGPoint(x: x, y: y)
-                    index == 0 ? path.move(to: point) : path.addLine(to: point)
-                }
+            let points = normalizedPoints(in: geo.size)
+            ZStack {
+                filledArea(points, height: geo.size.height)
+                    .fill(Color.primary.opacity(0.25))
+                line(points)
+                    .stroke(
+                        Color.primary,
+                        style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+                    )
             }
-            .stroke(Color.primary, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func normalizedPoints(in size: CGSize) -> [CGPoint] {
+        let intervals = tide.allIntervals ?? []
+        guard !intervals.isEmpty else { return [] }
+        let heights = intervals.map { Double($0.height) }
+        let low = heights.min() ?? 0
+        let high = heights.max() ?? 1
+        let span = max(high - low, 0.0001)
+        let lastIndex = max(intervals.count - 1, 1)
+        return intervals.enumerated().map { index, interval in
+            CGPoint(
+                x: size.width * CGFloat(index) / CGFloat(lastIndex),
+                y: size.height * (1 - CGFloat((Double(interval.height) - low) / span))
+            )
+        }
+    }
+
+    private func line(_ points: [CGPoint]) -> Path {
+        Path { path in
+            guard let first = points.first else { return }
+            path.move(to: first)
+            for point in points.dropFirst() {
+                path.addLine(to: point)
+            }
+        }
+    }
+
+    private func filledArea(_ points: [CGPoint], height: CGFloat) -> Path {
+        Path { path in
+            guard let first = points.first, let last = points.last else { return }
+            path.move(to: CGPoint(x: first.x, y: height))
+            path.addLine(to: first)
+            for point in points.dropFirst() {
+                path.addLine(to: point)
+            }
+            path.addLine(to: CGPoint(x: last.x, y: height))
+            path.closeSubpath()
         }
     }
 }
@@ -227,7 +233,7 @@ struct WatchTideComplicationEntryView: View {
     }
 
     private var circular: some View {
-        TideChart(tide: entry.tide, time: entry.date)
+        TideGraph(tide: entry.tide)
     }
 
     private var rectangular: some View {
@@ -236,7 +242,7 @@ struct WatchTideComplicationEntryView: View {
                 .font(.caption2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            TideChart(tide: entry.tide, time: entry.date)
+            TideGraph(tide: entry.tide)
         }
     }
 
@@ -262,12 +268,7 @@ struct WatchTideComplication: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
-            if #available(watchOS 10.0, *) {
-                WatchTideComplicationEntryView(entry: entry)
-                    .containerBackground(for: .widget) { AccessoryWidgetBackground() }
-            } else {
-                WatchTideComplicationEntryView(entry: entry)
-            }
+            WatchTideComplicationEntryView(entry: entry)
         }
         .configurationDisplayName("Tide")
         .description("Current tide height, next event and the day's tide graph.")
