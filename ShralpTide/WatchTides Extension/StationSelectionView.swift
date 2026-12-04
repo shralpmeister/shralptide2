@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct StationSelectionView: View {
-    let extDelegate = WKApplication.shared().delegate as! ExtensionDelegate
+    let extDelegate = ExtensionDelegate.shared
 
     let configHelper = ConfigHelper.sharedInstance
 

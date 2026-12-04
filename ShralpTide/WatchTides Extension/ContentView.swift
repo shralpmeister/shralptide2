@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject
-    var extDelegate = WKApplication.shared().delegate as! ExtensionDelegate
+    var extDelegate = ExtensionDelegate.shared
 
     let configHelper = ConfigHelper.sharedInstance
 

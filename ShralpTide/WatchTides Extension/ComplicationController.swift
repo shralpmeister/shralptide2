@@ -20,7 +20,7 @@ class ComplicationController: NSObject, CLKComplicationDataSource {
 
     static let Header = "Tide"
 
-    let extDelegate = WKApplication.shared().delegate as! ExtensionDelegate
+    let extDelegate = ExtensionDelegate.shared
 
     var units: SDTideUnitsPref {
         ConfigHelper.sharedInstance.selectedUnitsUserDefault ?? SDTideUnitsPref.US
