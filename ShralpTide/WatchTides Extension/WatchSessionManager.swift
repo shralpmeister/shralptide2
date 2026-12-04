@@ -23,21 +23,46 @@ import WatchKit
         session.activate()
     }
 
-    /** Called when the session has completed activation. If session state is WCSessionActivationStateNotActivated there will be an error with more details. */
-    func session(_: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
-        if error != nil {
-            print("Activation failed with error: \(String(describing: error))")
-        } else {
-            if activationState == .activated {
-                print("WatchConnectivity session active!")
-            }
+    /// Ask the phone for settings, then make sure we have tides to show.
+    private func provisionAndRefresh() {
+        DispatchQueue.main.async {
+            let delegate = ExtensionDelegate.shared
+            delegate.provisionUserDefaults()
+            delegate.checkAndRefreshTides()
+            delegate.refreshComplications()
         }
     }
-    
-    func session(_ session: WCSession, didReceiveMessage message: [String : Any]) {
-        if message["message_type"] as! String == "settings_update" {
-            ConfigHelper.sharedInstance.provision(message: message)
-            NSLog("Processed settings update from iPhone")
+
+    /** Called when the session has completed activation. If session state is WCSessionActivationStateNotActivated there will be an error with more details. */
+    func session(_: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        if let error {
+            print("Activation failed with error: \(error)")
+            return
+        }
+        guard activationState == .activated else { return }
+        print("WatchConnectivity session active!")
+        if session.isReachable {
+            provisionAndRefresh()
+        }
+    }
+
+    /// Reachability commonly turns on *after* the app becomes active, so rely on
+    /// this rather than only provisioning from applicationDidBecomeActive.
+    func sessionReachabilityDidChange(_ session: WCSession) {
+        NSLog("WatchConnectivity reachability changed: \(session.isReachable)")
+        if session.isReachable {
+            provisionAndRefresh()
+        }
+    }
+
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        guard message["message_type"] as? String == "settings_update" else { return }
+        ConfigHelper.sharedInstance.provision(message: message)
+        NSLog("Processed settings update from iPhone")
+        DispatchQueue.main.async {
+            let delegate = ExtensionDelegate.shared
+            delegate.checkAndRefreshTides()
+            delegate.refreshComplications()
         }
     }
 }

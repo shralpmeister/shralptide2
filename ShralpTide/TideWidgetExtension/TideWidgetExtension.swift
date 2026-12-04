@@ -8,7 +8,11 @@
 import WidgetKit
 import SwiftUI
 import OSLog
+#if os(watchOS)
+import WatchTideFramework
+#else
 import ShralpTideFramework
+#endif
 
 
 func refreshTides(forLocation location: String, units: SDTideUnitsPref) -> SDTide {

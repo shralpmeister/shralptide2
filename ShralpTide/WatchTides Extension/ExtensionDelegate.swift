@@ -5,14 +5,13 @@
 //  Created by Michael Parlee on 10/3/16.
 //
 //
-import ClockKit
 import Combine
 import CoreData
 import WatchKit
+import WidgetKit
 import WatchTideFramework
 
-@main
-class ExtensionDelegate: NSObject, WKApplicationDelegate, ObservableObject {
+@objc class ExtensionDelegate: NSObject, WKApplicationDelegate, ObservableObject {
     private let timer = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
     private var sub: Cancellable?
 
@@ -30,8 +29,19 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate, ObservableObject {
 
     let config = ConfigHelper.sharedInstance
 
+    /// The SwiftUI lifecycle wraps our delegate, so `WKApplication.shared().delegate`
+    /// is a SwiftUI proxy rather than this type. Expose the live instance instead.
+    private static var instance: ExtensionDelegate?
+    static var shared: ExtensionDelegate {
+        if let instance { return instance }
+        let created = ExtensionDelegate()
+        instance = created
+        return created
+    }
+
     override init() {
         super.init()
+        ExtensionDelegate.instance = self
         sub = timer.sink { _ in
             self.refreshTideLevel()
         }
@@ -163,12 +173,6 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate, ObservableObject {
 
     func refreshComplications() {
         NSLog("Refreshing complications")
-        guard let activeComplications = CLKComplicationServer.sharedInstance().activeComplications else {
-            NSLog("No active complications found. Skipping refresh")
-            return
-        }
-        for complication in activeComplications {
-            CLKComplicationServer.sharedInstance().reloadTimeline(for: complication)
-        }
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }

@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -58,9 +58,10 @@
 		DC246B1B26214ED20090F38B /* LocationDateViewModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B1726214ED20090F38B /* LocationDateViewModifier.swift */; };
 		DC246B63262203E70090F38B /* PadTidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B62262203E70090F38B /* PadTidesView.swift */; };
 		DC246B66262203E70090F38B /* PadTidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC246B62262203E70090F38B /* PadTidesView.swift */; };
-		DC25E6C02636870800D214D0 /* Interface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DC25E6BE2636870800D214D0 /* Interface.storyboard */; };
+		DC25711330C2847000241F5B /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DCC85C6A267C2915007E0C0B /* WidgetKit.framework */; };
+		DC25711430C2847000241F5B /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DCC85C6C267C2915007E0C0B /* SwiftUI.framework */; };
+		DC25711F30C2847300241F5B /* WatchTideComplication.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DC25711230C2847000241F5B /* WatchTideComplication.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DC25E6C22636870900D214D0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC25E6C12636870900D214D0 /* Assets.xcassets */; };
-		DC25E6CE2636870900D214D0 /* HostingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC25E6CD2636870900D214D0 /* HostingController.swift */; };
 		DC25E6D02636870900D214D0 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC25E6CF2636870900D214D0 /* ContentView.swift */; };
 		DC25E6D22636870900D214D0 /* ExtensionDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC25E6D12636870900D214D0 /* ExtensionDelegate.swift */; };
 		DC25E6DA2636870900D214D0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC25E6D92636870900D214D0 /* Assets.xcassets */; };
@@ -72,7 +73,6 @@
 		DC26BB1124BB807B00453A5F /* ShralpTideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC26BAE824BB807900453A5F /* ShralpTideApp.swift */; };
 		DC26BB1324BB807B00453A5F /* PhoneContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC26BAE924BB807900453A5F /* PhoneContentView.swift */; };
 		DC26BB1524BB807B00453A5F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC26BAEA24BB807B00453A5F /* Assets.xcassets */; };
-		DC3B36AE263B740200DA83E1 /* ComplicationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36AD263B740200DA83E1 /* ComplicationController.swift */; };
 		DC3B36B1263B75D800DA83E1 /* ChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC15911A259A70400092E473 /* ChartView.swift */; };
 		DC3B36B6263BAFA400DA83E1 /* ChartUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC115DDA25ABDA7000954972 /* ChartUtils.swift */; };
 		DC3B36BC263BB89B00DA83E1 /* String.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36BB263BB87800DA83E1 /* String.swift */; };
@@ -95,6 +95,11 @@
 		DC86D9F1264847CC000C9CE4 /* WatchSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC86D9F0264847CC000C9CE4 /* WatchSessionManager.swift */; };
 		DC86D9F326489A40000C9CE4 /* WatchChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC86D9F226489A40000C9CE4 /* WatchChartView.swift */; };
 		DC86D9F52649F2B9000C9CE4 /* StationSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC86D9F42649F2B9000C9CE4 /* StationSelectionView.swift */; };
+		DCAA00000000000000000A02 /* WatchTidesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCAA00000000000000000A01 /* WatchTidesApp.swift */; };
+		DCAA00000000000000000A04 /* Date.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36B8263BB87800DA83E1 /* Date.swift */; };
+		DCAA00000000000000000A05 /* SDTide.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36B9263BB87800DA83E1 /* SDTide.swift */; };
+		DCAA00000000000000000A06 /* String.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36BB263BB87800DA83E1 /* String.swift */; };
+		DCAA00000000000000000A07 /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E8CCCD2B10309800393AA8 /* Collection.swift */; };
 		DCAC203A25E8C02100204370 /* ShralpTideFramework.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DCAC203925E8C02100204370 /* ShralpTideFramework.framework */; };
 		DCAC203B25E8C02100204370 /* ShralpTideFramework.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DCAC203925E8C02100204370 /* ShralpTideFramework.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		DCC85C6B267C2915007E0C0B /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DCC85C6A267C2915007E0C0B /* WidgetKit.framework */; };
@@ -155,6 +160,9 @@
 		DCF68DC226A774E800E30EAC /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = DCF68DC426A774E800E30EAC /* Localizable.strings */; };
 		DCF96C0C25BE3AC900255096 /* StationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCF96C0B25BE3AC900255096 /* StationDetailView.swift */; };
 		DCF96C1225BE492700255096 /* MapSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCF96C1125BE492700255096 /* MapSelectionView.swift */; };
+		DCAA00000000000000000A08 /* ChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC15911A259A70400092E473 /* ChartView.swift */; };
+		DCAA00000000000000000A09 /* ChartUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC115DDA25ABDA7000954972 /* ChartUtils.swift */; };
+		DCAA00000000000000000A0A /* WatchChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC86D9F226489A40000C9CE4 /* WatchChartView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -164,6 +172,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = DC26BAEE24BB807B00453A5F;
 			remoteInfo = iOS;
+		};
+		DC25711D30C2847300241F5B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DC26BAE324BB807900453A5F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DC25711130C2847000241F5B;
+			remoteInfo = WatchTideComplicationExtension;
 		};
 		DC25E6E02636870900D214D0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -208,6 +223,17 @@
 				DCAC203B25E8C02100204370 /* ShralpTideFramework.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DC25712030C2847300241F5B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				DC25711F30C2847300241F5B /* WatchTideComplication.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		DC4FE47A265214E00066B475 /* Embed Frameworks */ = {
@@ -295,11 +321,10 @@
 		DC246B25262159ED0090F38B /* ShralpTideFramework.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = ShralpTideFramework.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC246B4E26215A7B0090F38B /* ShralpTideMacFramework.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = ShralpTideMacFramework.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC246B62262203E70090F38B /* PadTidesView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PadTidesView.swift; sourceTree = "<group>"; };
+		DC25711230C2847000241F5B /* WatchTideComplication.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WatchTideComplication.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC25E6BC2636870800D214D0 /* WatchTides.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WatchTides.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		DC25E6BF2636870800D214D0 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Interface.storyboard; sourceTree = "<group>"; };
 		DC25E6C12636870900D214D0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DC25E6C32636870900D214D0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		DC25E6CD2636870900D214D0 /* HostingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostingController.swift; sourceTree = "<group>"; };
 		DC25E6CF2636870900D214D0 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		DC25E6D12636870900D214D0 /* ExtensionDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionDelegate.swift; sourceTree = "<group>"; };
 		DC25E6D92636870900D214D0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -320,7 +345,6 @@
 		DC26BB0A24BB807B00453A5F /* Tests macOS.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests macOS.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC26BB0E24BB807B00453A5F /* Tests_macOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests_macOS.swift; sourceTree = "<group>"; };
 		DC26BB1024BB807B00453A5F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		DC3B36AD263B740200DA83E1 /* ComplicationController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ComplicationController.swift; sourceTree = "<group>"; };
 		DC3B36B8263BB87800DA83E1 /* Date.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Date.swift; sourceTree = "<group>"; };
 		DC3B36B9263BB87800DA83E1 /* SDTide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDTide.swift; sourceTree = "<group>"; };
 		DC3B36BA263BB87800DA83E1 /* SDTideStation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDTideStation.swift; sourceTree = "<group>"; };
@@ -338,6 +362,7 @@
 		DC86D9F0264847CC000C9CE4 /* WatchSessionManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchSessionManager.swift; sourceTree = "<group>"; };
 		DC86D9F226489A40000C9CE4 /* WatchChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchChartView.swift; sourceTree = "<group>"; };
 		DC86D9F42649F2B9000C9CE4 /* StationSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationSelectionView.swift; sourceTree = "<group>"; };
+		DCAA00000000000000000A01 /* WatchTidesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTidesApp.swift; sourceTree = "<group>"; };
 		DCAC203925E8C02100204370 /* ShralpTideFramework.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = ShralpTideFramework.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		DCAEB5D6269121DA00CA7003 /* ShralpTideFramework.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = ShralpTideFramework.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		DCC85C69267C2915007E0C0B /* TideWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TideWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -358,14 +383,36 @@
 		DCEA90312693EBA000B8A6C7 /* TideWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TideWidgetExtension.entitlements; sourceTree = "<group>"; };
 		DCEA90322693EBAF00B8A6C7 /* LocationIntentsExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LocationIntentsExtension.entitlements; sourceTree = "<group>"; };
 		DCED546727F100E900234DA6 /* ShralpTideFramework.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = ShralpTideFramework.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		DCF68DBF26A7708C00E30EAC /* fr-CA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "fr-CA"; path = "fr-CA.lproj/Interface.strings"; sourceTree = "<group>"; };
 		DCF68DC326A774E800E30EAC /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		DCF68DC526A7750100E30EAC /* fr-CA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "fr-CA"; path = "fr-CA.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		DCF96C0B25BE3AC900255096 /* StationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDetailView.swift; sourceTree = "<group>"; };
 		DCF96C1125BE492700255096 /* MapSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapSelectionView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		DC25712330C2847300241F5B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = DC25711130C2847000241F5B /* WatchTideComplicationExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		DC25711530C2847000241F5B /* WatchTideComplication */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (DC25712330C2847300241F5B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = WatchTideComplication; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
+		DC25710F30C2847000241F5B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC25711430C2847000241F5B /* SwiftUI.framework in Frameworks */,
+				DC25711330C2847000241F5B /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC26BAEC24BB807B00453A5F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -558,7 +605,6 @@
 		DC25E6BD2636870800D214D0 /* WatchTides */ = {
 			isa = PBXGroup;
 			children = (
-				DC25E6BE2636870800D214D0 /* Interface.storyboard */,
 				DC25E6C12636870900D214D0 /* Assets.xcassets */,
 				DC25E6C32636870900D214D0 /* Info.plist */,
 			);
@@ -568,11 +614,10 @@
 		DC25E6CC2636870900D214D0 /* WatchTides Extension */ = {
 			isa = PBXGroup;
 			children = (
-				DC3B36AD263B740200DA83E1 /* ComplicationController.swift */,
 				DC25E70626373D7D00D214D0 /* ConfigHelper.swift */,
 				DC25E6CF2636870900D214D0 /* ContentView.swift */,
+				DCAA00000000000000000A01 /* WatchTidesApp.swift */,
 				DC25E6D12636870900D214D0 /* ExtensionDelegate.swift */,
-				DC25E6CD2636870900D214D0 /* HostingController.swift */,
 				DC86D9F226489A40000C9CE4 /* WatchChartView.swift */,
 				DC25E6FA26373D0E00D214D0 /* WatchSessionManager.swift */,
 				DC86D9F42649F2B9000C9CE4 /* StationSelectionView.swift */,
@@ -605,6 +650,7 @@
 				DC25E6CC2636870900D214D0 /* WatchTides Extension */,
 				DCC85C6E267C2915007E0C0B /* TideWidgetExtension */,
 				DCEA8FED2693AF9800B8A6C7 /* LocationIntentsExtension */,
+				DC25711530C2847000241F5B /* WatchTideComplication */,
 				DC26BAF024BB807B00453A5F /* Products */,
 				DCAC203825E8C02100204370 /* Frameworks */,
 			);
@@ -635,6 +681,7 @@
 				DC25E6BC2636870800D214D0 /* WatchTides.app */,
 				DCC85C69267C2915007E0C0B /* TideWidgetExtension.appex */,
 				DCEA8FEA2693AF9800B8A6C7 /* LocationIntentsExtension.appex */,
+				DC25711230C2847000241F5B /* WatchTideComplication.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -778,6 +825,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		DC25711130C2847000241F5B /* WatchTideComplicationExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DC25712430C2847300241F5B /* Build configuration list for PBXNativeTarget "WatchTideComplicationExtension" */;
+			buildPhases = (
+				DC25710E30C2847000241F5B /* Sources */,
+				DC25710F30C2847000241F5B /* Frameworks */,
+				DC25711030C2847000241F5B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				DC25711530C2847000241F5B /* WatchTideComplication */,
+			);
+			name = WatchTideComplicationExtension;
+			packageProductDependencies = (
+			);
+			productName = WatchTideComplicationExtension;
+			productReference = DC25711230C2847000241F5B /* WatchTideComplication.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		DC25E6BB2636870800D214D0 /* WatchTides */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DC25E6E72636870900D214D0 /* Build configuration list for PBXNativeTarget "WatchTides" */;
@@ -786,10 +855,12 @@
 				DC4FE47E2652150A0066B475 /* Frameworks */,
 				DC25E6C42636870900D214D0 /* Sources */,
 				DC4FE47A265214E00066B475 /* Embed Frameworks */,
+				DC25712030C2847300241F5B /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				DC25711E30C2847300241F5B /* PBXTargetDependency */,
 			);
 			name = WatchTides;
 			productName = WatchTides;
@@ -896,9 +967,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastSwiftUpdateCheck = 1250;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					DC25711130C2847000241F5B = {
+						CreatedOnToolsVersion = 27.2;
+					};
 					DC25E6BB2636870800D214D0 = {
 						CreatedOnToolsVersion = 12.4;
 					};
@@ -940,11 +1014,19 @@
 				DC25E6BB2636870800D214D0 /* WatchTides */,
 				DCC85C68267C2915007E0C0B /* TideWidgetExtension */,
 				DCEA8FE92693AF9800B8A6C7 /* LocationIntentsExtension */,
+				DC25711130C2847000241F5B /* WatchTideComplicationExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		DC25711030C2847000241F5B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC25E6BA2636870800D214D0 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -952,7 +1034,6 @@
 				DC25E6C22636870900D214D0 /* Assets.xcassets in Resources */,
 				DC25E6DD2636870900D214D0 /* Preview Assets.xcassets in Resources */,
 				DC25E6DA2636870900D214D0 /* Assets.xcassets in Resources */,
-				DC25E6C02636870800D214D0 /* Interface.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1016,6 +1097,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		DC25710E30C2847000241F5B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DCAA00000000000000000A08 /* ChartView.swift in Sources */,
+				DCAA00000000000000000A09 /* ChartUtils.swift in Sources */,
+				DCAA00000000000000000A0A /* WatchChartView.swift in Sources */,
+				DCAA00000000000000000A04 /* Date.swift in Sources */,
+				DCAA00000000000000000A05 /* SDTide.swift in Sources */,
+				DCAA00000000000000000A06 /* String.swift in Sources */,
+				DCAA00000000000000000A07 /* Collection.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC25E6C42636870900D214D0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1023,14 +1118,13 @@
 				DC3B36CD263BB8A200DA83E1 /* SDTide.swift in Sources */,
 				DC86D9F326489A40000C9CE4 /* WatchChartView.swift in Sources */,
 				DC25E6D02636870900D214D0 /* ContentView.swift in Sources */,
+				DCAA00000000000000000A02 /* WatchTidesApp.swift in Sources */,
 				DCE3306326A1F6BA007A6E9E /* ConfigHelper.swift in Sources */,
 				DC3B36D1263BBC6F00DA83E1 /* TimeInterval+Units.swift in Sources */,
-				DC25E6CE2636870900D214D0 /* HostingController.swift in Sources */,
 				DC3B36CC263BB8A200DA83E1 /* String.swift in Sources */,
 				DCD7C96826507C09006327D2 /* Array+RawRepresentable.swift in Sources */,
 				DC86D9F52649F2B9000C9CE4 /* StationSelectionView.swift in Sources */,
 				DC25E6D22636870900D214D0 /* ExtensionDelegate.swift in Sources */,
-				DC3B36AE263B740200DA83E1 /* ComplicationController.swift in Sources */,
 				DC3B36CE263BB8A200DA83E1 /* Date.swift in Sources */,
 				DC3B36B1263B75D800DA83E1 /* ChartView.swift in Sources */,
 				DC3B36B6263BAFA400DA83E1 /* ChartUtils.swift in Sources */,
@@ -1176,6 +1270,11 @@
 			target = DC26BAEE24BB807B00453A5F /* ShralpTide2 */;
 			targetProxy = DC0DE5B3258D7BCA00FD75A0 /* PBXContainerItemProxy */;
 		};
+		DC25711E30C2847300241F5B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DC25711130C2847000241F5B /* WatchTideComplicationExtension */;
+			targetProxy = DC25711D30C2847300241F5B /* PBXContainerItemProxy */;
+		};
 		DC25E6E12636870900D214D0 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			platformFilter = ios;
@@ -1197,15 +1296,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
-		DC25E6BE2636870800D214D0 /* Interface.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				DC25E6BF2636870800D214D0 /* Base */,
-				DCF68DBF26A7708C00E30EAC /* fr-CA */,
-			);
-			name = Interface.storyboard;
-			sourceTree = "<group>";
-		};
 		DCF68DC426A774E800E30EAC /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -1218,12 +1308,101 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		DC25712130C2847300241F5B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_ENTITLEMENTS = WatchTideComplication/WatchTideComplication.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1983;
+				DEVELOPMENT_TEAM = H29T9V7X78;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WatchTideComplication/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = WatchTideComplication;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 4.1.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					WatchTideFramework,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shralpsoftware.ShralpTide2.watchkitapp.WatchTideComplication;
+				PRODUCT_NAME = WatchTideComplication;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Debug;
+		};
+		DC25712230C2847300241F5B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_ENTITLEMENTS = WatchTideComplication/WatchTideComplication.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1983;
+				DEVELOPMENT_TEAM = H29T9V7X78;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WatchTideComplication/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = WatchTideComplication;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 4.1.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					WatchTideFramework,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shralpsoftware.ShralpTide2.watchkitapp.WatchTideComplication;
+				PRODUCT_NAME = WatchTideComplication;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Release;
+		};
 		DC25E6E82636870900D214D0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_COMPLICATION_NAME = Complication;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WatchTides/WatchTides.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1983;
 				DEVELOPMENT_TEAM = H29T9V7X78;
@@ -1249,6 +1428,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_COMPLICATION_NAME = Complication;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WatchTides/WatchTides.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1983;
 				DEVELOPMENT_TEAM = H29T9V7X78;
@@ -1536,7 +1716,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.shralpsoftware.Tests-macOS";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1558,7 +1738,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.shralpsoftware.Tests-macOS";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1680,6 +1860,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		DC25712430C2847300241F5B /* Build configuration list for PBXNativeTarget "WatchTideComplicationExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DC25712130C2847300241F5B /* Debug */,
+				DC25712230C2847300241F5B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		DC25E6E72636870900D214D0 /* Build configuration list for PBXNativeTarget "WatchTides" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
