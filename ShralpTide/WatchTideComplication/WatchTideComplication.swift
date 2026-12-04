@@ -122,7 +122,9 @@ struct Provider: TimelineProvider {
 
 // MARK: - Chart
 
-/// Precomputed geometry for the complication graph.
+/// Precomputed geometry for the complication graph, mirroring the app's
+/// ChartUtils.calculateDimensions: the curve is scaled against a zero baseline
+/// (ymin = lowest - 1, ymax = highest + 1) rather than stretched to fill.
 private struct TideLayout {
     let width: CGFloat
     let height: CGFloat
@@ -130,13 +132,15 @@ private struct TideLayout {
     let sunRanges: [(CGFloat, CGFloat)]
     let moonRanges: [(CGFloat, CGFloat)]
     let cursorX: CGFloat?
+    let baselineY: CGFloat?
+    let zeroVisible: Bool
 
     init(tide: SDTide, date: Date, size: CGSize) {
         width = size.width
         height = size.height
 
-        let start = date.startOfDay()  // anchor to the day, not tide.startTime
-        let hours = 24  // a full day, not hoursToPlot() (hours elapsed in day)
+        let start = date.startOfDay()
+        let hours = 24
         let totalSeconds = Double(hours) * 3600
         let startSeconds = start.timeIntervalSince1970
 
@@ -150,17 +154,27 @@ private struct TideLayout {
             let time = $0.time.timeIntervalSince1970
             return time >= startSeconds && time < dayEnd
         }
-        let heights = intervals.map { Double($0.height) }
-        let low = heights.min() ?? 0
-        let high = heights.max() ?? 1
-        let span = max(high - low, 0.0001)
+
+        // Same scaling the app's chart uses.
+        let allHeights = (tide.allIntervals ?? []).map { Double($0.height) }
+        let lowest = allHeights.min() ?? 0
+        let highest = allHeights.max() ?? 1
+        let ymin = lowest - 1
+        let ymax = highest + 1
+        let yratio = size.height / CGFloat(max(ymax - ymin, 0.0001))
+        let yoffset = size.height + CGFloat(ymin) * yratio
+
+        func y(_ value: Float) -> CGFloat {
+            yoffset - CGFloat(value) * yratio
+        }
 
         points = intervals.map { interval in
-            CGPoint(
-                x: size.width * xFraction(interval.time),
-                y: size.height * (1 - CGFloat((Double(interval.height) - low) / span))
-            )
+            CGPoint(x: size.width * xFraction(interval.time), y: y(interval.height))
         }
+
+        // The chart draws its zero line when it falls inside the plot.
+        zeroVisible = yoffset <= size.height && yoffset >= 0
+        baselineY = zeroVisible ? yoffset : nil
 
         sunRanges = Self.ranges(
             from: tide.sunriseSunsetEvents ?? [], rise: .sunrise, set: .sunset,
@@ -210,16 +224,26 @@ private struct TideLayout {
         }
     }
 
+    /// Tide area closed against the zero baseline, matching the app's fill.
     var areaPath: Path {
-        Path { path in
+        let floor = baselineY ?? height
+        return Path { path in
             guard let first = points.first, let last = points.last else { return }
-            path.move(to: CGPoint(x: first.x, y: height))
+            path.move(to: CGPoint(x: first.x, y: floor))
             path.addLine(to: first)
             for point in points.dropFirst() {
                 path.addLine(to: point)
             }
-            path.addLine(to: CGPoint(x: last.x, y: height))
+            path.addLine(to: CGPoint(x: last.x, y: floor))
             path.closeSubpath()
+        }
+    }
+
+    var baselinePath: Path? {
+        guard let baselineY else { return nil }
+        return Path { path in
+            path.move(to: CGPoint(x: 0, y: baselineY))
+            path.addLine(to: CGPoint(x: width, y: baselineY))
         }
     }
 
@@ -256,7 +280,7 @@ private struct TideGraph: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let layout = TideLayout(tide: tide, date: Date(), size: proxy.size)
+            let layout = TideLayout(tide: tide, date: date, size: proxy.size)
             ZStack {
                 if isFullColor {
                     layout.bandPath(layout.sunRanges)
@@ -270,6 +294,12 @@ private struct TideGraph: View {
                 layout.linePath
                     .stroke(isFullColor ? Color(red: 0, green: 1, blue: 1) : Color.primary,
                             style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+                if let baseline = layout.baselinePath {
+                    baseline.stroke(
+                        isFullColor ? Color.white.opacity(0.85) : Color.primary.opacity(0.55),
+                        lineWidth: 1
+                    )
+                }
                 layout.cursorPath
                     .stroke(isFullColor ? Color.red : Color.primary.opacity(0.7),
                             lineWidth: isFullColor ? 1.5 : 1)
