@@ -6,7 +6,11 @@
 //
 
 import SwiftUI
+#if os(watchOS)
+import WatchTideFramework
+#else
 import ShralpTideFramework
+#endif
 
 struct WidgetChartView: View {
     private var tide: SDTide
