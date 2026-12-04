@@ -8,7 +8,7 @@
 import Foundation
 
 // Need this to support array type with @AppStorage annotation for UserDefaults
-extension Array: RawRepresentable where Element: Codable {
+extension Array: @retroactive RawRepresentable where Element: Codable {
     public init?(rawValue: String) {
         guard let data = rawValue.data(using: .utf8),
               let result = try? JSONDecoder().decode([Element].self, from: data)

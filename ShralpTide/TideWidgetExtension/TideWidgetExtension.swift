@@ -283,14 +283,10 @@ struct TideWidgetEntryView : View {
 //                }
 //            }
 //            .widgetURL(URL(string:"shralp:location?name=\(entry.fullLocationName.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? "none")"))
-        case .accessoryCircular:
-            fatalError("Unhandled widget family \(family)")
-        case .accessoryRectangular:
-            fatalError("Unhandled widget family \(family)")
-        case .accessoryInline:
-            fatalError("Unhandled widget family \(family)")
-        @unknown default:
-            fatalError("Unhandled widget family \(family)")
+        default:
+            // supportedFamilies only advertises systemSmall/Medium/Large. Render a
+            // minimal fallback rather than crashing if another family is requested.
+            Text(entry.shortLocationName)
         }
     }
 }
