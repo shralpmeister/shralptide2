@@ -3,8 +3,9 @@
 //  WatchTideComplication
 //
 //  Watch-face complications backed by WidgetKit, replacing the ClockKit
-//  ComplicationController. A timeline of upcoming tide entries provides the
-//  equivalent of the old time-travel support.
+//  ComplicationController. The rectangular and circular slots reuse the same
+//  ChartView/WatchChartView the full-screen watch app draws, with the tide
+//  text above the graph, mirroring the old graphic* templates.
 //
 
 import WidgetKit
@@ -71,23 +72,6 @@ struct Provider: TimelineProvider {
         return SDTide(byCombiningTides: tides)
     }
 
-    private func makeEntries() -> [TideEntry] {
-        let tide = tide()
-        let short = shortName(for: stationName)
-        let entries = tide.allIntervals.map { interval -> TideEntry in
-            TideEntry(
-                date: interval.time.intervalStartDate(),
-                units: units,
-                height: interval.height,
-                direction: tide.tideDirection(forTime: interval.time.timeInMinutesSinceMidnight()),
-                nextEvent: try? tide.nextTide(from: interval.time),
-                stationName: short,
-                tide: tide
-            )
-        }
-        return entries.isEmpty ? [placeholderEntry()] : entries
-    }
-
     private func placeholderEntry() -> TideEntry {
         let now = Date()
         return TideEntry(
@@ -101,6 +85,23 @@ struct Provider: TimelineProvider {
         )
     }
 
+    private func makeEntries() -> [TideEntry] {
+        let tide = tide()
+        let short = shortName(for: stationName)
+        let entries = (tide.allIntervals ?? []).map { interval -> TideEntry in
+            TideEntry(
+                date: interval.time.intervalStartDate(),
+                units: units,
+                height: interval.height,
+                direction: tide.tideDirection(forTime: interval.time.timeInMinutesSinceMidnight()),
+                nextEvent: try? tide.nextTide(from: interval.time),
+                stationName: short,
+                tide: tide
+            )
+        }
+        return entries.isEmpty ? [placeholderEntry()] : entries
+    }
+
     func placeholder(in context: Context) -> TideEntry {
         placeholderEntry()
     }
@@ -111,46 +112,7 @@ struct Provider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TideEntry>) -> Void) {
         let entries = makeEntries()
-        // Refresh at the end of the day, when the entries run out.
-        let refresh = Date.now.endOfDay()
-        completion(Timeline(entries: entries, policy: .after(refresh)))
-    }
-}
-
-// MARK: - Sparkline
-
-/// Compact tide curve, standing in for the ChartView/WatchChartView that the
-/// ClockKit complication hosted.
-struct TideSparkline: View {
-    let tide: SDTide
-
-    var body: some View {
-        GeometryReader { geo in
-            let intervals = tide.allIntervals ?? []
-            let lastIndex = max(intervals.count - 1, 1)
-            let heights = intervals.map { Double($0.height) }
-            let low = heights.min() ?? 0
-            let high = heights.max() ?? 1
-            let span = max(high - low, 0.0001)
-
-            Path { path in
-                for (index, interval) in intervals.enumerated() {
-                    let x = geo.size.width * CGFloat(index) / CGFloat(lastIndex)
-                    let y = geo.size.height * (1 - CGFloat((Double(interval.height) - low) / span))
-                    let point = CGPoint(x: x, y: y)
-                    if index == 0 {
-                        path.move(to: point)
-                    } else {
-                        path.addLine(to: point)
-                    }
-                }
-            }
-            .stroke(
-                Color.primary,
-                style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
-            )
-        }
-        .accessibilityHidden(true)
+        completion(Timeline(entries: entries, policy: .after(Date.now.endOfDay())))
     }
 }
 
@@ -161,8 +123,29 @@ struct WatchTideComplicationEntryView: View {
 
     @Environment(\.widgetFamily) private var family
 
+    private static let relativeFormatter: RelativeDateTimeFormatter = {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        return formatter
+    }()
+
     private var heightText: String {
         String.tideFormatString(value: entry.height, units: entry.units)
+    }
+
+    private var arrowSymbol: String {
+        entry.direction == .falling ? String.DownSymbol : String.UpSymbol
+    }
+
+    /// "1.65ft ▼ → 3.71ft in 2h", matching the old header text provider.
+    private var headerText: String {
+        var text = "\(heightText) \(arrowSymbol)"
+        if let event = entry.nextEvent, let eventTime = event.eventTime {
+            let nextHeight = String.tideFormatStringSmall(value: event.eventHeight, units: entry.units)
+            let relative = Self.relativeFormatter.localizedString(for: eventTime, relativeTo: entry.date)
+            text += " → \(nextHeight) \(relative)"
+        }
+        return text
     }
 
     var body: some View {
@@ -172,7 +155,7 @@ struct WatchTideComplicationEntryView: View {
         case .accessoryRectangular:
             rectangular
         case .accessoryInline:
-            Text("\(entry.stationName) \(heightText)")
+            Text("\(heightText) \(arrowSymbol)")
         case .accessoryCorner:
             corner
         default:
@@ -180,20 +163,17 @@ struct WatchTideComplicationEntryView: View {
         }
     }
 
-    private var directionSymbol: String {
-        entry.direction == .rising ? "arrow.up" : "arrow.down"
+    private var circular: some View {
+        WatchChartView(tide: entry.tide, time: entry.date)
     }
 
-    private var circular: some View {
-        ZStack(alignment: .bottom) {
-            TideSparkline(tide: entry.tide)
-                .padding(3)
-            Text(heightText)
-                .font(.system(size: 11, weight: .semibold))
-                .minimumScaleFactor(0.5)
-        }
-        .widgetLabel {
-            Text(entry.stationName)
+    private var rectangular: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(headerText)
+                .font(.caption2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            WatchChartView(tide: entry.tide, time: entry.date)
         }
     }
 
@@ -201,43 +181,14 @@ struct WatchTideComplicationEntryView: View {
         ZStack {
             AccessoryWidgetBackground()
             VStack(spacing: 0) {
-                Image(systemName: directionSymbol)
+                Text(arrowSymbol)
+                    .font(.caption2)
                 Text(heightText)
                     .font(.system(size: 12, weight: .semibold))
                     .minimumScaleFactor(0.5)
             }
         }
         .widgetLabel(entry.stationName)
-    }
-
-    private var rectangular: some View {
-        HStack(spacing: 6) {
-            TideSparkline(tide: entry.tide)
-                .frame(maxWidth: .infinity)
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 3) {
-                    Image(systemName: directionSymbol)
-                    Text(heightText)
-                        .font(.headline)
-                }
-                Text(entry.stationName)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                if let event = entry.nextEvent {
-                    Text("\(event.eventTypeDescription) \(event.eventTimeNativeFormat)")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
-
-    /// 0...1 position of the current height between today's low and high.
-    private var fractionFilled: Double {
-        let low = Double(entry.tide.lowestTide.floatValue)
-        let high = Double(entry.tide.highestTide.floatValue)
-        guard high > low else { return 0.5 }
-        return min(max((Double(entry.height) - low) / (high - low), 0), 1)
     }
 }
 
@@ -251,7 +202,7 @@ struct WatchTideComplication: Widget {
             WatchTideComplicationEntryView(entry: entry)
         }
         .configurationDisplayName("Tide")
-        .description("Current tide height and the next tide event.")
+        .description("Current tide height, next event and the day's tide graph.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner])
     }
 }
