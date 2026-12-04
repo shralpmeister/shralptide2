@@ -73,7 +73,6 @@
 		DC26BB1124BB807B00453A5F /* ShralpTideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC26BAE824BB807900453A5F /* ShralpTideApp.swift */; };
 		DC26BB1324BB807B00453A5F /* PhoneContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC26BAE924BB807900453A5F /* PhoneContentView.swift */; };
 		DC26BB1524BB807B00453A5F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC26BAEA24BB807B00453A5F /* Assets.xcassets */; };
-		DC3B36AE263B740200DA83E1 /* ComplicationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36AD263B740200DA83E1 /* ComplicationController.swift */; };
 		DC3B36B1263B75D800DA83E1 /* ChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC15911A259A70400092E473 /* ChartView.swift */; };
 		DC3B36B6263BAFA400DA83E1 /* ChartUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC115DDA25ABDA7000954972 /* ChartUtils.swift */; };
 		DC3B36BC263BB89B00DA83E1 /* String.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36BB263BB87800DA83E1 /* String.swift */; };
@@ -97,6 +96,10 @@
 		DC86D9F326489A40000C9CE4 /* WatchChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC86D9F226489A40000C9CE4 /* WatchChartView.swift */; };
 		DC86D9F52649F2B9000C9CE4 /* StationSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC86D9F42649F2B9000C9CE4 /* StationSelectionView.swift */; };
 		DCAA00000000000000000A02 /* WatchTidesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCAA00000000000000000A01 /* WatchTidesApp.swift */; };
+		DCAA00000000000000000A04 /* Date.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36B8263BB87800DA83E1 /* Date.swift */; };
+		DCAA00000000000000000A05 /* SDTide.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36B9263BB87800DA83E1 /* SDTide.swift */; };
+		DCAA00000000000000000A06 /* String.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36BB263BB87800DA83E1 /* String.swift */; };
+		DCAA00000000000000000A07 /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E8CCCD2B10309800393AA8 /* Collection.swift */; };
 		DCAC203A25E8C02100204370 /* ShralpTideFramework.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DCAC203925E8C02100204370 /* ShralpTideFramework.framework */; };
 		DCAC203B25E8C02100204370 /* ShralpTideFramework.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DCAC203925E8C02100204370 /* ShralpTideFramework.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		DCC85C6B267C2915007E0C0B /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DCC85C6A267C2915007E0C0B /* WidgetKit.framework */; };
@@ -339,7 +342,6 @@
 		DC26BB0A24BB807B00453A5F /* Tests macOS.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests macOS.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC26BB0E24BB807B00453A5F /* Tests_macOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests_macOS.swift; sourceTree = "<group>"; };
 		DC26BB1024BB807B00453A5F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		DC3B36AD263B740200DA83E1 /* ComplicationController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ComplicationController.swift; sourceTree = "<group>"; };
 		DC3B36B8263BB87800DA83E1 /* Date.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Date.swift; sourceTree = "<group>"; };
 		DC3B36B9263BB87800DA83E1 /* SDTide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDTide.swift; sourceTree = "<group>"; };
 		DC3B36BA263BB87800DA83E1 /* SDTideStation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDTideStation.swift; sourceTree = "<group>"; };
@@ -609,7 +611,6 @@
 		DC25E6CC2636870900D214D0 /* WatchTides Extension */ = {
 			isa = PBXGroup;
 			children = (
-				DC3B36AD263B740200DA83E1 /* ComplicationController.swift */,
 				DC25E70626373D7D00D214D0 /* ConfigHelper.swift */,
 				DC25E6CF2636870900D214D0 /* ContentView.swift */,
 				DCAA00000000000000000A01 /* WatchTidesApp.swift */,
@@ -1097,6 +1098,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DCAA00000000000000000A04 /* Date.swift in Sources */,
+				DCAA00000000000000000A05 /* SDTide.swift in Sources */,
+				DCAA00000000000000000A06 /* String.swift in Sources */,
+				DCAA00000000000000000A07 /* Collection.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1114,7 +1119,6 @@
 				DCD7C96826507C09006327D2 /* Array+RawRepresentable.swift in Sources */,
 				DC86D9F52649F2B9000C9CE4 /* StationSelectionView.swift in Sources */,
 				DC25E6D22636870900D214D0 /* ExtensionDelegate.swift in Sources */,
-				DC3B36AE263B740200DA83E1 /* ComplicationController.swift in Sources */,
 				DC3B36CE263BB8A200DA83E1 /* Date.swift in Sources */,
 				DC3B36B1263B75D800DA83E1 /* ChartView.swift in Sources */,
 				DC3B36B6263BAFA400DA83E1 /* ChartUtils.swift in Sources */,
@@ -1307,7 +1311,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_ENTITLEMENTS = WatchTideComplication/WatchTideComplication.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 1983;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1321,7 +1325,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					WatchTideFramework,
@@ -1351,7 +1355,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_ENTITLEMENTS = WatchTideComplication/WatchTideComplication.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 1983;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1365,7 +1369,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 4.1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					WatchTideFramework,

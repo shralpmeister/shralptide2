@@ -20,6 +20,7 @@ class ConfigHelper {
     public static let sharedInstance = ConfigHelper()
 
     private let defaults = UserDefaults.standard
+    private let groupDefaults = UserDefaults(suiteName: "group.com.shralpsoftware.shared.config")
 
     var selectedStationUserDefault: String? {
         get {
@@ -27,6 +28,7 @@ class ConfigHelper {
         }
         set {
             defaults.set(newValue, forKey: ConfigHelper.SelectedStationKey)
+            groupDefaults?.set(newValue, forKey: ConfigHelper.SelectedStationKey)
         }
     }
 
@@ -36,7 +38,9 @@ class ConfigHelper {
             return unitsString == ConfigHelper.USUnitsString ? SDTideUnitsPref.US : SDTideUnitsPref.METRIC
         }
         set {
-            defaults.set(newValue == SDTideUnitsPref.US ? ConfigHelper.USUnitsString : ConfigHelper.MetricUnitsString, forKey: ConfigHelper.SelectedUnitsKey)
+            let value = newValue == SDTideUnitsPref.US ? ConfigHelper.USUnitsString : ConfigHelper.MetricUnitsString
+            defaults.set(value, forKey: ConfigHelper.SelectedUnitsKey)
+            groupDefaults?.set(value, forKey: ConfigHelper.SelectedUnitsKey)
         }
     }
 

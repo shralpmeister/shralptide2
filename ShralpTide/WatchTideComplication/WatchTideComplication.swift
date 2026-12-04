@@ -2,78 +2,213 @@
 //  WatchTideComplication.swift
 //  WatchTideComplication
 //
-//  Created by Michael Parlee on 12/3/26.
+//  Watch-face complications backed by WidgetKit, replacing the ClockKit
+//  ComplicationController. A timeline of upcoming tide entries provides the
+//  equivalent of the old time-travel support.
 //
 
 import WidgetKit
 import SwiftUI
+import WatchTideFramework
+
+private let appGroupSuite = "group.com.shralpsoftware.shared.config"
+private let defaultStation = "La Jolla (Scripps Institution Wharf), California"
+
+// MARK: - Entry
+
+struct TideEntry: TimelineEntry {
+    let date: Date
+    let units: SDTideUnitsPref
+    let height: Float
+    let direction: SDTideStateRiseFall
+    let nextEvent: SDTideEvent?
+    let stationName: String
+    let tide: SDTide
+}
+
+// MARK: - Provider
 
 struct Provider: TimelineProvider {
-    func placeholder(in context: Context) -> SimpleEntry {
-        SimpleEntry(date: Date(), emoji: "😀")
+    @AppStorage("units_preference", store: UserDefaults(suiteName: appGroupSuite))
+    private var unitsPreference = "US"
+
+    @AppStorage("selected_station", store: UserDefaults(suiteName: appGroupSuite))
+    private var selectedStation = defaultStation
+
+    init() {
+        let frameworkBundle = Bundle(for: SDTideFactory.self)
+        let harmonics = [
+            "harmonics-20040614-wxtide",
+            "harmonics-dwf-20081228-free",
+            "harmonics-dwf-20081228-nonfree",
+        ]
+        .compactMap { frameworkBundle.path(forResource: $0, ofType: "tcd") }
+        .joined(separator: ":")
+        setenv("HFILE_PATH", harmonics, 1)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> ()) {
-        let entry = SimpleEntry(date: Date(), emoji: "😀")
-        completion(entry)
+    private var units: SDTideUnitsPref {
+        unitsPreference == "metric" ? .METRIC : .US
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ()) {
-        var entries: [SimpleEntry] = []
+    private var stationName: String {
+        selectedStation.isEmpty ? defaultStation : selectedStation
+    }
 
-        // Generate a timeline consisting of five entries an hour apart, starting from the current date.
-        let currentDate = Date()
-        for hourOffset in 0 ..< 5 {
-            let entryDate = Calendar.current.date(byAdding: .hour, value: hourOffset, to: currentDate)!
-            let entry = SimpleEntry(date: entryDate, emoji: "😀")
-            entries.append(entry)
+    private func shortName(for name: String) -> String {
+        let index = name.firstIndex(of: ",") ?? name.endIndex
+        return String(name[..<index])
+    }
+
+    private func tide() -> SDTide {
+        let tides = SDTideFactory.tides(
+            forStationName: stationName,
+            withInterval: 900,
+            forDays: 2,
+            withUnits: units,
+            from: Date().startOfDay()
+        )
+        return SDTide(byCombiningTides: tides)
+    }
+
+    private func makeEntries() -> [TideEntry] {
+        let tide = tide()
+        let short = shortName(for: stationName)
+        let entries = tide.allIntervals.map { interval -> TideEntry in
+            TideEntry(
+                date: interval.time.intervalStartDate(),
+                units: units,
+                height: interval.height,
+                direction: tide.tideDirection(forTime: interval.time.timeInMinutesSinceMidnight()),
+                nextEvent: try? tide.nextTide(from: interval.time),
+                stationName: short,
+                tide: tide
+            )
         }
-
-        let timeline = Timeline(entries: entries, policy: .atEnd)
-        completion(timeline)
+        return entries.isEmpty ? [placeholderEntry()] : entries
     }
 
-//    func relevances() async -> WidgetRelevances<Void> {
-//        // Generate a list containing the contexts this widget is relevant in.
-//    }
+    private func placeholderEntry() -> TideEntry {
+        let now = Date()
+        return TideEntry(
+            date: now,
+            units: .US,
+            height: 3.26,
+            direction: .rising,
+            nextEvent: SDTideEvent(time: now.addingTimeInterval(3600), event: .max, andHeight: 4.6),
+            stationName: "La Jolla",
+            tide: tide()
+        )
+    }
+
+    func placeholder(in context: Context) -> TideEntry {
+        placeholderEntry()
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (TideEntry) -> Void) {
+        completion(makeEntries().first ?? placeholderEntry())
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<TideEntry>) -> Void) {
+        let entries = makeEntries()
+        // Refresh at the end of the day, when the entries run out.
+        let refresh = Date.now.endOfDay()
+        completion(Timeline(entries: entries, policy: .after(refresh)))
+    }
 }
 
-struct SimpleEntry: TimelineEntry {
-    let date: Date
-    let emoji: String
-}
+// MARK: - Views
 
-struct WatchTideComplicationEntryView : View {
+struct WatchTideComplicationEntryView: View {
     var entry: Provider.Entry
 
-    var body: some View {
-        VStack {
-            HStack {
-                Text("Time:")
-                Text(entry.date, style: .time)
-            }
+    @Environment(\.widgetFamily) private var family
 
-            Text("Emoji:")
-            Text(entry.emoji)
+    private var heightText: String {
+        String.tideFormatString(value: entry.height, units: entry.units)
+    }
+
+    var body: some View {
+        switch family {
+        case .accessoryCircular:
+            circular
+        case .accessoryRectangular:
+            rectangular
+        case .accessoryInline:
+            Text("\(entry.stationName) \(heightText)")
+        case .accessoryCorner:
+            corner
+        default:
+            rectangular
         }
+    }
+
+    private var directionSymbol: String {
+        entry.direction == .rising ? "arrow.up" : "arrow.down"
+    }
+
+    private var circular: some View {
+        Gauge(value: fractionFilled) {
+            Image(systemName: directionSymbol)
+        } currentValueLabel: {
+            Text(heightText)
+                .minimumScaleFactor(0.5)
+        }
+        .gaugeStyle(.accessoryCircular)
+        .widgetLabel {
+            Text(entry.stationName)
+        }
+    }
+
+    private var corner: some View {
+        Gauge(value: fractionFilled) {
+            EmptyView()
+        } currentValueLabel: {
+            Text(heightText)
+        }
+        .gaugeStyle(.accessoryCircular)
+        .widgetLabel(entry.stationName)
+        .widgetAccentable()
+    }
+
+    private var rectangular: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 4) {
+                Image(systemName: directionSymbol)
+                Text(heightText)
+                    .font(.headline)
+            }
+            Text(entry.stationName)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            if let event = entry.nextEvent {
+                Text("\(event.eventTypeDescription) \(event.eventTimeNativeFormat)")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// 0...1 position of the current height between today's low and high.
+    private var fractionFilled: Double {
+        let low = Double(entry.tide.lowestTide.floatValue)
+        let high = Double(entry.tide.highestTide.floatValue)
+        guard high > low else { return 0.5 }
+        return min(max((Double(entry.height) - low) / (high - low), 0), 1)
     }
 }
 
+// MARK: - Widget
+
 struct WatchTideComplication: Widget {
-    let kind: String = "WatchTideComplication"
+    let kind = "WatchTideComplication"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
-            if #available(watchOS 10.0, *) {
-                WatchTideComplicationEntryView(entry: entry)
-                    .containerBackground(.fill.tertiary, for: .widget)
-            } else {
-                WatchTideComplicationEntryView(entry: entry)
-                    .padding()
-                    .background()
-            }
+            WatchTideComplicationEntryView(entry: entry)
         }
-        .configurationDisplayName("My Widget")
-        .description("This is an example widget.")
+        .configurationDisplayName("Tide")
+        .description("Current tide height and the next tide event.")
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner])
     }
 }

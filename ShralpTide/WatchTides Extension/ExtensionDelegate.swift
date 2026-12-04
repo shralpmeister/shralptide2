@@ -5,10 +5,10 @@
 //  Created by Michael Parlee on 10/3/16.
 //
 //
-import ClockKit
 import Combine
 import CoreData
 import WatchKit
+import WidgetKit
 import WatchTideFramework
 
 @objc class ExtensionDelegate: NSObject, WKApplicationDelegate, ObservableObject {
@@ -173,12 +173,6 @@ import WatchTideFramework
 
     func refreshComplications() {
         NSLog("Refreshing complications")
-        guard let activeComplications = CLKComplicationServer.sharedInstance().activeComplications else {
-            NSLog("No active complications found. Skipping refresh")
-            return
-        }
-        for complication in activeComplications {
-            CLKComplicationServer.sharedInstance().reloadTimeline(for: complication)
-        }
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }
