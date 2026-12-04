@@ -117,6 +117,43 @@ struct Provider: TimelineProvider {
     }
 }
 
+// MARK: - Sparkline
+
+/// Compact tide curve, standing in for the ChartView/WatchChartView that the
+/// ClockKit complication hosted.
+struct TideSparkline: View {
+    let tide: SDTide
+
+    var body: some View {
+        GeometryReader { geo in
+            let intervals = tide.allIntervals ?? []
+            let lastIndex = max(intervals.count - 1, 1)
+            let heights = intervals.map { Double($0.height) }
+            let low = heights.min() ?? 0
+            let high = heights.max() ?? 1
+            let span = max(high - low, 0.0001)
+
+            Path { path in
+                for (index, interval) in intervals.enumerated() {
+                    let x = geo.size.width * CGFloat(index) / CGFloat(lastIndex)
+                    let y = geo.size.height * (1 - CGFloat((Double(interval.height) - low) / span))
+                    let point = CGPoint(x: x, y: y)
+                    if index == 0 {
+                        path.move(to: point)
+                    } else {
+                        path.addLine(to: point)
+                    }
+                }
+            }
+            .stroke(
+                Color.primary,
+                style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+            )
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Views
 
 struct WatchTideComplicationEntryView: View {
@@ -148,43 +185,49 @@ struct WatchTideComplicationEntryView: View {
     }
 
     private var circular: some View {
-        Gauge(value: fractionFilled) {
-            Image(systemName: directionSymbol)
-        } currentValueLabel: {
+        ZStack(alignment: .bottom) {
+            TideSparkline(tide: entry.tide)
+                .padding(3)
             Text(heightText)
+                .font(.system(size: 11, weight: .semibold))
                 .minimumScaleFactor(0.5)
         }
-        .gaugeStyle(.accessoryCircular)
         .widgetLabel {
             Text(entry.stationName)
         }
     }
 
     private var corner: some View {
-        Gauge(value: fractionFilled) {
-            EmptyView()
-        } currentValueLabel: {
-            Text(heightText)
+        ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 0) {
+                Image(systemName: directionSymbol)
+                Text(heightText)
+                    .font(.system(size: 12, weight: .semibold))
+                    .minimumScaleFactor(0.5)
+            }
         }
-        .gaugeStyle(.accessoryCircular)
         .widgetLabel(entry.stationName)
-        .widgetAccentable()
     }
 
     private var rectangular: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 4) {
-                Image(systemName: directionSymbol)
-                Text(heightText)
-                    .font(.headline)
-            }
-            Text(entry.stationName)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            if let event = entry.nextEvent {
-                Text("\(event.eventTypeDescription) \(event.eventTimeNativeFormat)")
+        HStack(spacing: 6) {
+            TideSparkline(tide: entry.tide)
+                .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 3) {
+                    Image(systemName: directionSymbol)
+                    Text(heightText)
+                        .font(.headline)
+                }
+                Text(entry.stationName)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+                if let event = entry.nextEvent {
+                    Text("\(event.eventTypeDescription) \(event.eventTimeNativeFormat)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }
