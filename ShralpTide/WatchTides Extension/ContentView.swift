@@ -6,12 +6,17 @@
 //
 
 import SwiftUI
+import WatchTideFramework
 
 struct ContentView: View {
     @ObservedObject
     var extDelegate = ExtensionDelegate.shared
 
-    let configHelper = ConfigHelper.sharedInstance
+    /// Follow the units of the tide data actually on screen, so a settings
+    /// change never pairs old heights with a new unit symbol.
+    private var displayUnits: SDTideUnitsPref {
+        extDelegate.tides?.unitShort == "m" ? .METRIC : .US
+    }
 
     var body: some View {
         let today = Date()
@@ -49,7 +54,7 @@ struct ContentView: View {
                             Spacer()
                             Text(event.eventTypeDescription)
                             Spacer()
-                            Text(String.tideFormatString(value: event.eventHeight, units: configHelper.selectedUnitsUserDefault ?? .US))
+                            Text(String.tideFormatString(value: event.eventHeight, units: displayUnits))
                         }
                         .lineLimit(1)
                         .minimumScaleFactor(0.1)

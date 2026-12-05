@@ -2,16 +2,17 @@
 //  WatchTideComplication.swift
 //  WatchTideComplication
 //
-//  Watch-face complications backed by WidgetKit, replacing the ClockKit
-//  ComplicationController. The rectangular and circular slots reuse the same
-//  ChartView/WatchChartView the full-screen watch app draws, with the tide
-//  text above the graph, mirroring the old graphic* templates.
+//  Watch-face complications and Smart Stack widgets backed by WidgetKit,
+//  replacing the ClockKit ComplicationController. The rectangular slot draws
+//  the day's tide graph with the tide text above it; the circular slot shows
+//  the graph alone, mirroring the old graphic* templates.
 //
-//  Accessory widgets render in a vibrant mode that flattens full-colour fills
-//  (the chart's black background became white, swallowing the curve), so the
-//  chart is rasterised and requested in full colour where the OS supports it.
+//  Accessory widgets can render in a vibrant/tinted mode that flattens
+//  full-colour fills, so the graph switches to tint-friendly styling when the
+//  rendering mode isn't full colour.
 //
 
+import RelevanceKit
 import WidgetKit
 import SwiftUI
 import WatchTideFramework
@@ -28,11 +29,185 @@ struct TideEntry: TimelineEntry {
     let direction: SDTideStateRiseFall
     let nextEvent: SDTideEvent?
     let stationName: String
+    let fullStationName: String
     let tide: SDTide
+    let usageProfile: TideUsageProfile
+
+    /// Rank this entry in the Smart Stack. The next high or low tide is the
+    /// anchor: get more relevant as it approaches, and give a little extra
+    /// weight to a large swing or an event during daylight hours.
+    var relevance: TimelineEntryRelevance? {
+        guard let event = nextEvent, let eventTime = event.eventTime else { return nil }
+        let secondsUntil = eventTime.timeIntervalSince(date)
+        guard secondsUntil > 0 else { return nil }
+
+        let hoursUntil = secondsUntil / 3600
+        var score: Float
+        switch hoursUntil {
+        case ..<0.5:
+            score = 10
+        case ..<1:
+            score = 8
+        case ..<3:
+            score = 5
+        case ..<6:
+            score = 2
+        default:
+            score = 0
+        }
+
+        if score > 0 {
+            let largeSwing: Float = units == .METRIC ? 0.6 : 2.0
+            if abs(event.eventHeight - height) >= largeSwing {
+                score += 2
+            }
+
+            let eventHour = Calendar.current.component(.hour, from: eventTime)
+            if (6..<21).contains(eventHour) {
+                score += 1
+            }
+        }
+
+        let entryHour = Calendar.current.component(.hour, from: date)
+        score += usageProfile.boost(forHour: entryHour)
+
+        return TimelineEntryRelevance(
+            score: score,
+            duration: min(max(secondsUntil, 15 * 60), 60 * 60)
+        )
+    }
 }
 
-// MARK: - Provider
+extension TideEntry {
+    private static let weekdayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE"
+        return formatter
+    }()
 
+    var heightText: String {
+        String.tideFormatStringSmall(value: height, units: units)
+    }
+
+    var arrowSymbol: String {
+        direction == .falling ? String.DownSymbol : String.UpSymbol
+    }
+
+    var nextEventHeadline: String? {
+        guard let event = nextEvent else { return nil }
+        let eventHeight = String.tideFormatStringSmall(value: event.eventHeight, units: units)
+        return "\(event.eventTypeDescription) \(eventHeight)"
+    }
+
+    var nextEventTimeText: String? {
+        guard let eventTime = nextEvent?.eventTime else { return nil }
+        let sameDay = Calendar.current.isDate(eventTime, inSameDayAs: date)
+        let time = sameDay
+            ? nextEvent?.eventTimeNativeFormat ?? ""
+            : "\(Self.weekdayFormatter.string(from: eventTime)) \(nextEvent?.eventTimeNativeFormat ?? "")"
+        return "at \(time)"
+    }
+
+    var nextEventText: String {
+        guard let event = nextEvent, let eventTime = event.eventTime else {
+            return "No upcoming tide"
+        }
+        let eventHeight = String.tideFormatStringSmall(value: event.eventHeight, units: units)
+        let eventType = event.eventTypeDescription.lowercased()
+        let sameDay = Calendar.current.isDate(eventTime, inSameDayAs: date)
+        let time = sameDay
+            ? event.eventTimeNativeFormat
+            : "\(Self.weekdayFormatter.string(from: eventTime)) \(event.eventTimeNativeFormat)"
+        return "\(eventHeight) \(eventType) at \(time)"
+    }
+}
+
+// MARK: - Data
+
+private func shortName(for name: String) -> String {
+    let index = name.firstIndex(of: ",") ?? name.endIndex
+    return String(name[..<index])
+}
+
+private func configureTideHarmonics() {
+    let frameworkBundle = Bundle(for: SDTideFactory.self)
+    let harmonics = [
+        "harmonics-20040614-wxtide",
+        "harmonics-dwf-20081228-free",
+        "harmonics-dwf-20081228-nonfree",
+    ]
+    .compactMap { frameworkBundle.path(forResource: $0, ofType: "tcd") }
+    .joined(separator: ":")
+    setenv("HFILE_PATH", harmonics, 1)
+}
+
+private struct TideDataBuilder {
+    let station: String
+    let units: SDTideUnitsPref
+    let usageProfile: TideUsageProfile
+
+    func makeEntries() -> [TideEntry] {
+        makeEntries(from: makeTide())
+    }
+
+    func makeEntries(from tide: SDTide) -> [TideEntry] {
+        let short = shortName(for: station)
+        let entries = (tide.allIntervals ?? []).map { interval -> TideEntry in
+            let intervalDate = interval.time.intervalStartDate()
+            return TideEntry(
+                date: intervalDate,
+                units: units,
+                height: interval.height,
+                direction: tide.tideDirection(forTime: interval.time.timeInMinutesSinceMidnight()),
+                nextEvent: try? tide.nextTide(from: interval.time),
+                stationName: short,
+                fullStationName: station,
+                tide: tide,
+                usageProfile: usageProfile
+            )
+        }
+        return entries.isEmpty ? [placeholderEntry()] : entries
+    }
+
+    func placeholderEntry() -> TideEntry {
+        let now = Date()
+        let isMetric = units == .METRIC
+        return TideEntry(
+            date: now,
+            units: units,
+            height: isMetric ? 1.0 : 3.26,
+            direction: .rising,
+            nextEvent: SDTideEvent(
+                time: now.addingTimeInterval(3600),
+                event: .max,
+                andHeight: isMetric ? 1.4 : 4.6
+            ),
+            stationName: shortName(for: station),
+            fullStationName: station,
+            tide: makeTide(),
+            usageProfile: usageProfile
+        )
+    }
+
+    func makeTide() -> SDTide {
+        let tides = SDTideFactory.tides(
+            forStationName: station,
+            withInterval: 900,
+            forDays: 2,
+            withUnits: units,
+            from: Date().startOfDay()
+        )
+        return SDTide(byCombiningTides: tides)
+    }
+}
+
+private func units(from preference: String) -> SDTideUnitsPref {
+    preference == "metric" ? .METRIC : .US
+}
+
+// MARK: - Providers
+
+/// The tide widget follows the station selected in the watch app.
 struct Provider: TimelineProvider {
     @AppStorage("units_preference", store: UserDefaults(suiteName: appGroupSuite))
     private var unitsPreference = "US"
@@ -41,82 +216,55 @@ struct Provider: TimelineProvider {
     private var selectedStation = defaultStation
 
     init() {
-        let frameworkBundle = Bundle(for: SDTideFactory.self)
-        let harmonics = [
-            "harmonics-20040614-wxtide",
-            "harmonics-dwf-20081228-free",
-            "harmonics-dwf-20081228-nonfree",
-        ]
-        .compactMap { frameworkBundle.path(forResource: $0, ofType: "tcd") }
-        .joined(separator: ":")
-        setenv("HFILE_PATH", harmonics, 1)
+        configureTideHarmonics()
     }
 
-    private var units: SDTideUnitsPref {
-        unitsPreference == "metric" ? .METRIC : .US
-    }
-
-    private var stationName: String {
-        selectedStation.isEmpty ? defaultStation : selectedStation
-    }
-
-    private func shortName(for name: String) -> String {
-        let index = name.firstIndex(of: ",") ?? name.endIndex
-        return String(name[..<index])
-    }
-
-    private func tide() -> SDTide {
-        let tides = SDTideFactory.tides(
-            forStationName: stationName,
-            withInterval: 900,
-            forDays: 2,
-            withUnits: units,
-            from: Date().startOfDay()
+    private var builder: TideDataBuilder {
+        let station = selectedStation.isEmpty ? defaultStation : selectedStation
+        return TideDataBuilder(
+            station: station,
+            units: units(from: unitsPreference),
+            usageProfile: TideUsageProfile.load()
         )
-        return SDTide(byCombiningTides: tides)
-    }
-
-    private func placeholderEntry() -> TideEntry {
-        let now = Date()
-        return TideEntry(
-            date: now,
-            units: .US,
-            height: 3.26,
-            direction: .rising,
-            nextEvent: SDTideEvent(time: now.addingTimeInterval(3600), event: .max, andHeight: 4.6),
-            stationName: "La Jolla",
-            tide: tide()
-        )
-    }
-
-    private func makeEntries() -> [TideEntry] {
-        let tide = tide()
-        let short = shortName(for: stationName)
-        let entries = (tide.allIntervals ?? []).map { interval -> TideEntry in
-            TideEntry(
-                date: interval.time.intervalStartDate(),
-                units: units,
-                height: interval.height,
-                direction: tide.tideDirection(forTime: interval.time.timeInMinutesSinceMidnight()),
-                nextEvent: try? tide.nextTide(from: interval.time),
-                stationName: short,
-                tide: tide
-            )
-        }
-        return entries.isEmpty ? [placeholderEntry()] : entries
     }
 
     func placeholder(in context: Context) -> TideEntry {
-        placeholderEntry()
+        builder.placeholderEntry()
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TideEntry) -> Void) {
-        completion(makeEntries().first ?? placeholderEntry())
+        completion(builder.makeEntries().first ?? builder.placeholderEntry())
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TideEntry>) -> Void) {
-        let entries = makeEntries()
+        let entries = builder.makeEntries()
         completion(Timeline(entries: entries, policy: .after(Date.now.endOfDay())))
+    }
+
+    /// watchOS 11+ proactive Smart Stack relevance. On watchOS 10 the
+    /// per-entry `TimelineEntryRelevance` still ranks the widget.
+    @available(watchOS 11.0, *)
+    func relevance() async -> WidgetRelevance<Void> {
+        let tide = builder.makeTide()
+        let now = Date()
+        let tideContexts = tide.events
+            .compactMap { event -> RelevantContext? in
+                guard let time = event.eventTime, time > now else { return nil }
+                return .date(
+                    from: time.addingTimeInterval(-30 * 60),
+                    to: time.addingTimeInterval(30 * 60)
+                )
+            }
+            .prefix(4)
+
+        let planningContexts = TideUsageProfile.load()
+            .planningIntervals(from: now)
+            .map { RelevantContext.date(from: $0.start, to: $0.end) }
+
+        let contexts = Array(tideContexts) + planningContexts
+        return WidgetRelevance(
+            contexts.map { WidgetRelevanceAttribute(context: $0) }
+        )
     }
 }
 
@@ -310,46 +458,99 @@ private struct TideGraph: View {
     }
 }
 
-// MARK: - Views
+/// Circular tide gauge: a ring filled to the current level, with the reading
+/// in the middle. Much more legible than squeezing the day chart into a circle.
+private struct TideCircularGauge: View {
+    let entry: TideEntry
 
-struct WatchTideComplicationEntryView: View {
-    var entry: Provider.Entry
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
-    @Environment(\.widgetFamily) private var family
+    private var isFullColor: Bool { renderingMode == .fullColor }
 
-    private static let relativeFormatter: RelativeDateTimeFormatter = {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
-        return formatter
-    }()
-
-    private var heightText: String {
-        String.tideFormatString(value: entry.height, units: entry.units)
-    }
-
-    private var arrowSymbol: String {
-        entry.direction == .falling ? String.DownSymbol : String.UpSymbol
-    }
-
-    /// "1.65ft ▼ → 3.71ft in 2h", matching the old header text provider.
-    private var headerText: String {
-        var text = "\(heightText) \(arrowSymbol)"
-        if let event = entry.nextEvent, let eventTime = event.eventTime {
-            let nextHeight = String.tideFormatStringSmall(value: event.eventHeight, units: entry.units)
-            let relative = Self.relativeFormatter.localizedString(for: eventTime, relativeTo: entry.date)
-            text += " → \(nextHeight) \(relative)"
-        }
-        return text
+    private var fraction: CGFloat {
+        let low = CGFloat(entry.tide.lowestTide.floatValue)
+        let high = CGFloat(entry.tide.highestTide.floatValue)
+        guard high > low else { return 0.5 }
+        return min(max((CGFloat(entry.height) - low) / (high - low), 0), 1)
     }
 
     var body: some View {
+        GeometryReader { proxy in
+            let diameter = min(proxy.size.width, proxy.size.height)
+            let lineWidth = max(4, diameter * 0.10)
+
+            ZStack {
+                Circle()
+                    .stroke(
+                        (isFullColor ? Color.white : Color.primary).opacity(0.22),
+                        lineWidth: lineWidth
+                    )
+
+                Circle()
+                    .trim(from: 0, to: fraction)
+                    .stroke(
+                        isFullColor ? Color(red: 0, green: 1, blue: 1) : Color.primary,
+                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-90))
+
+                VStack(spacing: -1) {
+                    Text(entry.heightText)
+                        .font(.system(size: diameter * 0.30, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+                    Text(entry.arrowSymbol)
+                        .font(.system(size: diameter * 0.17, weight: .bold))
+                        .foregroundStyle(isFullColor ? Color(red: 0, green: 1, blue: 1) : Color.primary)
+                }
+            }
+            .padding(lineWidth / 2)
+            .frame(width: diameter, height: diameter)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "Tide \(entry.heightText), \(entry.direction == .falling ? "falling" : "rising")"
+        )
+    }
+}
+
+// MARK: - Views
+
+struct WatchTideComplicationEntryView: View {
+    var entry: TideEntry
+
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    /// Deep link back to the station shown in this widget.
+    private var destinationURL: URL? {
+        var components = URLComponents()
+        components.scheme = "shralp"
+        components.host = "location"
+        components.queryItems = [URLQueryItem(name: "name", value: entry.fullStationName)]
+        return components.url
+    }
+
+    private var isFullColor: Bool { renderingMode == .fullColor }
+
+    private var accentColor: Color {
+        isFullColor ? Color(red: 0, green: 1, blue: 1) : .primary
+    }
+
+    var body: some View {
+        content
+            .widgetURL(destinationURL)
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch family {
         case .accessoryCircular:
             circular
         case .accessoryRectangular:
             rectangular
         case .accessoryInline:
-            Text("\(heightText) \(arrowSymbol)")
+            Text("\(entry.heightText) \(entry.arrowSymbol)")
         case .accessoryCorner:
             corner
         default:
@@ -358,26 +559,88 @@ struct WatchTideComplicationEntryView: View {
     }
 
     private var circular: some View {
-        TideGraph(tide: entry.tide, date: entry.date)
+        TideCircularGauge(entry: entry)
     }
 
     private var rectangular: some View {
+        GeometryReader { proxy in
+            rectangularLayout(height: proxy.size.height)
+        }
+        .modifier(SmartStackBackground())
+    }
+
+    /// Smart Stack gets the text hierarchy; the shorter watch-face
+    /// rectangular complication keeps the tide chart.
+    @ViewBuilder
+    private func rectangularLayout(height: CGFloat) -> some View {
+        let available = height - 12
+        if available >= 56 {
+            expandedRectangularLayout(available: available)
+        } else {
+            compactTextRectangularLayout
+        }
+    }
+
+    private func expandedRectangularLayout(available: CGFloat) -> some View {
+        let heroSize: CGFloat = available >= 74 ? 28 : 22
+
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(entry.stationName)
+                .font(.caption2)
+                .foregroundStyle(isFullColor ? Color.white.opacity(0.75) : Color.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(entry.heightText)
+                    .font(.system(size: heroSize, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.45)
+                Text(entry.arrowSymbol)
+                    .font(.system(size: heroSize * 0.55, weight: .bold))
+                    .foregroundStyle(accentColor)
+            }
+
+            Text(entry.nextEventText)
+                .font(.caption2)
+                .foregroundStyle(isFullColor ? Color.white.opacity(0.8) : Color.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(isFullColor ? Color.white : Color.primary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+    }
+
+    private var compactTextRectangularLayout: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(headerText)
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(entry.heightText)
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(entry.arrowSymbol)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(accentColor)
+            }
+            Text(entry.nextEventText)
                 .font(.caption2)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            TideGraph(tide: entry.tide, date: entry.date)
+                .minimumScaleFactor(0.7)
         }
+        .foregroundStyle(isFullColor ? Color.white : Color.primary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
     }
 
     private var corner: some View {
         ZStack {
             AccessoryWidgetBackground()
             VStack(spacing: 0) {
-                Text(arrowSymbol)
+                Text(entry.arrowSymbol)
                     .font(.caption2)
-                Text(heightText)
+                Text(entry.heightText)
                     .font(.system(size: 12, weight: .semibold))
                     .minimumScaleFactor(0.5)
             }
@@ -386,8 +649,95 @@ struct WatchTideComplicationEntryView: View {
     }
 }
 
+struct TideChartEntryView: View {
+    var entry: TideEntry
+
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    private var isFullColor: Bool { renderingMode == .fullColor }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(entry.nextEventText)
+                .font(.caption2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            TideGraph(tide: entry.tide, date: entry.date)
+        }
+        .foregroundStyle(isFullColor ? Color.white : Color.primary)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .modifier(SmartStackBackground())
+    }
+}
+
+struct TideNextEventEntryView: View {
+    var entry: TideEntry
+
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    private var isFullColor: Bool { renderingMode == .fullColor }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(entry.stationName)
+                .font(.caption2)
+                .foregroundStyle(isFullColor ? Color.white.opacity(0.75) : Color.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            if let headline = entry.nextEventHeadline,
+               let time = entry.nextEventTimeText {
+                Text(headline)
+                    .font(.system(size: 19, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text("\(time) · now \(entry.heightText) \(entry.arrowSymbol)")
+                    .font(.caption2)
+                    .foregroundStyle(isFullColor ? Color.white.opacity(0.8) : Color.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+            } else {
+                Text("No upcoming tide")
+                    .font(.headline)
+                    .minimumScaleFactor(0.6)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(isFullColor ? Color.white : Color.primary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .modifier(SmartStackBackground())
+    }
+}
+
+/// The system uses this background only in the Smart Stack, not on a watch
+/// face. It keeps the graph legible against the stack's glass material.
+private struct SmartStackBackground: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(watchOS 10.0, *) {
+            content.containerBackground(for: .widget) {
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.02, green: 0.16, blue: 0.28),
+                        Color.black,
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+        } else {
+            content
+        }
+    }
+}
+
 // MARK: - Widget
 
+/// Shows the station selected in the watch app. The timeline carries
+/// relevance so the stack can surface the widget around tide changes, and the
+/// same widget supplies the watch-face complications.
 struct WatchTideComplication: Widget {
     let kind = "WatchTideComplication"
 
@@ -396,7 +746,36 @@ struct WatchTideComplication: Widget {
             WatchTideComplicationEntryView(entry: entry)
         }
         .configurationDisplayName("Tide")
-        .description("Current tide height, next event and the day's tide graph.")
+        .description("Current tide height and the next tide event.")
+        .contentMarginsDisabled()
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner])
+    }
+}
+
+struct TideChartComplication: Widget {
+    let kind = "TideChartComplication"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+            TideChartEntryView(entry: entry)
+        }
+        .configurationDisplayName("Tide Chart")
+        .description("The day's tide graph with the next tide event.")
+        .contentMarginsDisabled()
+        .supportedFamilies([.accessoryRectangular])
+    }
+}
+
+struct TideNextEventComplication: Widget {
+    let kind = "TideNextEventComplication"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+            TideNextEventEntryView(entry: entry)
+        }
+        .configurationDisplayName("Tide Next Event")
+        .description("The next high or low tide, with the current reading.")
+        .contentMarginsDisabled()
+        .supportedFamilies([.accessoryRectangular])
     }
 }

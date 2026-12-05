@@ -12,5 +12,7 @@ import SwiftUI
 struct WatchTideComplicationBundle: WidgetBundle {
     var body: some Widget {
         WatchTideComplication()
+        TideChartComplication()
+        TideNextEventComplication()
     }
 }

@@ -41,8 +41,12 @@ class Provider: IntentTimelineProvider {
     let log = Logger(subsystem: "com.shralpsoftware.ShralpTide2", category: "TideWidget")
         
     let defaultLocation = "La Jolla (Scripps Institution Wharf), California"
-    
-    lazy var fakeData: SDTide = refreshTides(forLocation: defaultLocation, units: .US)
+
+    private var preferredUnits: SDTideUnitsPref {
+        unitsPref(for: units)
+    }
+
+    lazy var fakeData: SDTide = refreshTides(forLocation: defaultLocation, units: preferredUnits)
     
     init() {
         let hfilePath = Bundle(for: SDTideFactory.self).path(forResource: "harmonics-20040614-wxtide", ofType: "tcd")! + ":" + Bundle(for: SDTideFactory.self).path(forResource: "harmonics-dwf-20081228-free", ofType: "tcd")! + ":" + Bundle(for: SDTideFactory.self).path(forResource: "harmonics-dwf-20081228-nonfree", ofType: "tcd")!
@@ -63,18 +67,32 @@ class Provider: IntentTimelineProvider {
     
     func placeholder(in context: Context) -> TideEntry {
         let now = Date()
-        return TideEntry(date: now, units: .US, height: 3.26, direction: .rising, nextEvent: SDTideEvent(time: now.addingTimeInterval(TimeInterval(60 * 60)), event: .max, andHeight: 4.6), shortLocationName: "La Jolla", fullLocationName: defaultLocation, tide: fakeData)
+        let entryUnits = preferredUnits
+        let isMetric = entryUnits == .METRIC
+        return TideEntry(
+            date: now,
+            units: entryUnits,
+            height: isMetric ? 1.0 : 3.26,
+            direction: .rising,
+            nextEvent: SDTideEvent(
+                time: now.addingTimeInterval(TimeInterval(60 * 60)),
+                event: .max,
+                andHeight: isMetric ? 1.4 : 4.6
+            ),
+            shortLocationName: "La Jolla",
+            fullLocationName: defaultLocation,
+            tide: fakeData
+        )
     }
 
     func getSnapshot(for configuration: SelectLocationIntent, in context: Context, completion: @escaping (TideEntry) -> ()) {
-        let now = Date()
-        completion(TideEntry(date: now, units: .US, height: 3.26, direction: .rising, nextEvent: SDTideEvent(time: now.addingTimeInterval(TimeInterval(60 * 60)), event: .max, andHeight: 4.6), shortLocationName: "La Jolla", fullLocationName: defaultLocation, tide: fakeData))
+        completion(placeholder(in: context))
     }
 
     func getTimeline(for configuration: SelectLocationIntent, in context: Context, completion: @escaping (Timeline<TideEntry>) -> ()) {
         print("Calculating timeline")
         let location = configuration.location ?? defaultLocation
-        let units: SDTideUnitsPref  = unitsPref(for: self.units)
+        let units = preferredUnits
         let tide = refreshTides(forLocation: location, units: units)
         let shortName = self.shortName(for: location)
         let entries: [TideEntry] = tide.allIntervals.map { interval in
@@ -121,13 +139,23 @@ struct TideWidgetEntryView : View {
     let darkGreen = Color(Color.RGBColorSpace.displayP3, red: 0.2, green: 0.38, blue: 0.42, opacity: 1.0)
     let lightGreen = Color(Color.RGBColorSpace.displayP3, red: 0.2, green: 0.6, blue: 0.48, opacity: 1.0)
     
-    @ViewBuilder
     var body: some View {
+        content
+            .containerBackground(for: .widget) {
+                LinearGradient(
+                    gradient: Gradient(colors: [lightGreen, darkGreen]),
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch (family) {
         case .systemSmall:
             ZStack(alignment: .topLeading) {
-                Rectangle()
-                    .fill(LinearGradient(gradient: Gradient(colors: [lightGreen, darkGreen]), startPoint: .top, endPoint: .bottom))
+                Color.clear
                 VStack(alignment: .leading, spacing: 10) {
                     Text(entry.shortLocationName)
                         .lineLimit(2)
@@ -148,11 +176,9 @@ struct TideWidgetEntryView : View {
                 .foregroundColor(.white)
             }
             .widgetURL(URL(string:"shralp:location?name=\(entry.fullLocationName.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? "none")"))
-            .background(darkGreen)
         case .systemMedium:
             ZStack(alignment: .topLeading) {
-                Rectangle()
-                    .fill(LinearGradient(gradient: Gradient(colors: [lightGreen, darkGreen]), startPoint: .top, endPoint: .bottom))
+                Color.clear
                 VStack(alignment: .leading, spacing: 10) {
                     Text(entry.shortLocationName)
                         .font(.title2)
@@ -169,11 +195,9 @@ struct TideWidgetEntryView : View {
                 .foregroundColor(.white)
             }
             .widgetURL(URL(string:"shralp:location?name=\(entry.fullLocationName.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? "none")"))
-            .background(darkGreen)
         case .systemLarge:
             ZStack(alignment: .top) {
-                Rectangle()
-                    .fill(LinearGradient(gradient: Gradient(colors: [lightGreen, darkGreen]), startPoint: .top, endPoint: .bottom))
+                Color.clear
                 VStack(alignment: .leading) {
                     VStack(alignment: .leading) {
                         Text(entry.shortLocationName).multilineTextAlignment(.center)
@@ -213,11 +237,9 @@ struct TideWidgetEntryView : View {
                 .foregroundColor(.white)
             }
             .widgetURL(URL(string:"shralp:location?name=\(entry.fullLocationName.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? "none")"))
-            .background(darkGreen)
         case .systemExtraLarge:
             ZStack(alignment: .top) {
-                Rectangle()
-                    .fill(LinearGradient(gradient: Gradient(colors: [lightGreen, darkGreen]), startPoint: .top, endPoint: .bottom))
+                Color.clear
                 VStack(alignment: .leading) {
                     VStack(alignment: .leading) {
                         Text(entry.shortLocationName).multilineTextAlignment(.center)
@@ -257,7 +279,6 @@ struct TideWidgetEntryView : View {
                 .foregroundColor(.white)
             }
             .widgetURL(URL(string:"shralp:location?name=\(entry.fullLocationName.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? "none")"))
-            .background(darkGreen)
 // TODO: Revisit lock screen widgets in the future. Currently suffering from strange behavior with number of calls to getTimeline
 //        case .accessoryCircular:
 //            Gauge(value: entry.height, in: entry.tide.lowestTide.floatValue...entry.tide.highestTide.floatValue ) {

@@ -67,8 +67,10 @@ import WatchTideFramework
 
     func applicationDidBecomeActive() {
         // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        TideUsageProfile.recordAppOpen()
         getPhoneSettings()
         checkAndRefreshTides()
+        refreshComplications()
     }
 
     func applicationWillResignActive() {
@@ -123,29 +125,30 @@ import WatchTideFramework
             self.config.provision(message: message)
 
             print("Provisioned and saved settings to user defaults")
-            if self.tides == nil {
-                self.refreshTides()
-            }
+            // Re-check after the reply arrives: units or station may have
+            // changed since the last refresh.
+            self.checkAndRefreshTides()
+            self.refreshComplications()
         }, errorHandler: {
             (error: Error) in
             print("Provisioning response failed to process with error \(error)")
         })
     }
 
-    private func secondsInToday() -> Double {
-        let cal = Calendar.current
-        let now = Date()
-        let tomorrow = cal.date(byAdding: .day, value: 1, to: now)!
-        return Double(cal.dateComponents([.second], from: now.startOfDay(), to: tomorrow.startOfDay()).second!)
+    private var expectedUnitShort: String {
+        config.selectedUnitsUserDefault == .METRIC ? "m" : "ft"
     }
 
     func checkAndRefreshTides() {
-        if let tides = self.tides {
-            if Date().timeIntervalSince(tides.startTime) >= secondsInToday() {
-                refreshTides()
-                refreshComplications()
-            }
-        } else {
+        guard let tides = self.tides else {
+            refreshTides()
+            refreshComplications()
+            return
+        }
+
+        let startTime: Date? = tides.startTime
+        let isToday = startTime.map { Calendar.current.isDate($0, inSameDayAs: Date()) } ?? false
+        if !isToday || tides.unitShort != expectedUnitShort {
             refreshTides()
             refreshComplications()
         }
@@ -165,7 +168,9 @@ import WatchTideFramework
             return
         }
         NSLog("Refreshing tides")
-        let tidesArray = SDTideFactory.tides(forStationName: selectedStation, withInterval: 900, forDays: 2, withUnits: .US, from: Date().startOfDay())
+        // Generate values in the preferred units; views format them as-is.
+        let units = config.selectedUnitsUserDefault ?? .US
+        let tidesArray = SDTideFactory.tides(forStationName: selectedStation, withInterval: 900, forDays: 2, withUnits: units, from: Date().startOfDay())
         DispatchQueue.main.async {
             self.tides = SDTide(byCombiningTides: tidesArray)
         }

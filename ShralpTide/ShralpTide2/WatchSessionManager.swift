@@ -41,6 +41,26 @@ class WatchSessionManager: NSObject, WCSessionDelegate {
             log.error("Activation failed with error: \(String(describing: error))")
         } else {
             log.info("WatchConnectivity session active!")
+            sendUsageProfile()
+        }
+    }
+
+    /// Send the phone's passive usage profile to the watch. Application
+    /// context is used so it survives the watch being unreachable at launch.
+    func sendUsageProfile() {
+        guard let session,
+              let data = TideUsageProfile.load().encodedData
+        else {
+            return
+        }
+
+        do {
+            try session.updateApplicationContext([
+                "message_type": "usage_profile",
+                "usage_profile": data,
+            ])
+        } catch {
+            log.info("Unable to send usage profile to watch: \(error.localizedDescription)")
         }
     }
 
@@ -53,6 +73,9 @@ class WatchSessionManager: NSObject, WCSessionDelegate {
                     var settings = state.config.settingsDict as! Dictionary<String, Any>
                     settings["selected_station"] = state.tides[state.locationPage].stationName
                     settings["favorite_locations"] = state.tides.map { $0.stationName }
+                    if let data = TideUsageProfile.load().encodedData {
+                        settings["usage_profile"] = data
+                    }
                     replyHandler(settings)
                 }
             }
@@ -66,6 +89,9 @@ class WatchSessionManager: NSObject, WCSessionDelegate {
                 settings["selected_station"] = state.tides[state.locationPage].stationName
                 settings["favorite_locations"] = state.tides.map { $0.stationName }
                 settings["message_type"] = "settings_update"
+                if let data = TideUsageProfile.load().encodedData {
+                    settings["usage_profile"] = data
+                }
                 
                 session?.sendMessage(settings, replyHandler: nil, errorHandler: { error in
                     self.log.info("Unable to send settings update to watch")

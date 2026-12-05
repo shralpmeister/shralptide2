@@ -35,7 +35,7 @@ class ConfigHelper {
     var selectedUnitsUserDefault: SDTideUnitsPref? {
         get {
             let unitsString = defaults.string(forKey: ConfigHelper.SelectedUnitsKey)
-            return unitsString == ConfigHelper.USUnitsString ? SDTideUnitsPref.US : SDTideUnitsPref.METRIC
+            return unitsString == ConfigHelper.MetricUnitsString ? SDTideUnitsPref.METRIC : SDTideUnitsPref.US
         }
         set {
             let value = newValue == SDTideUnitsPref.US ? ConfigHelper.USUnitsString : ConfigHelper.MetricUnitsString
@@ -53,7 +53,17 @@ class ConfigHelper {
         }
     }
 
-    private init() {}
+    private init() {
+        // Existing installs may only have these in the app's own defaults.
+        // Mirror them into the shared suite so the widget extension can read
+        // the selected station and units without waiting for a sync.
+        if let station = defaults.string(forKey: ConfigHelper.SelectedStationKey) {
+            groupDefaults?.set(station, forKey: ConfigHelper.SelectedStationKey)
+        }
+        if let units = defaults.string(forKey: ConfigHelper.SelectedUnitsKey) {
+            groupDefaults?.set(units, forKey: ConfigHelper.SelectedUnitsKey)
+        }
+    }
 
     public func provision(message: [String: Any]) {
         if selectedStationUserDefault == nil {
@@ -61,6 +71,10 @@ class ConfigHelper {
         }
         setSelectedUnits(units: message["units_preference"] as? String)
         favoriteLocationsUserDefault = message["favorite_locations"] as? [String]
+
+        if let data = message["usage_profile"] as? Data {
+            TideUsageProfile.merge(from: data)
+        }
     }
 
     func setSelectedUnits(units: String?) {

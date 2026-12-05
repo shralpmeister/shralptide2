@@ -36,14 +36,19 @@ struct ShralpTideApp: App {
                         for: UIApplication.willEnterForegroundNotification
                     )
                 ) { _ in
+                    TideUsageProfile.recordAppOpen()
+                    watchSessionMgr.sendUsageProfile()
+
                     let startDate = self.appState.tides[appState.locationPage].startTime!
                     if Calendar.current.isDateInYesterday(startDate) {
                         appStateInteractor.updateState(appState: appState, settings: appState.config.settings)
                     }
                 }
                 .onAppear {
+                    TideUsageProfile.recordAppOpen()
                     self.watchSessionMgr.appState = appState
                     self.watchSessionMgr.startSession()
+                    self.watchSessionMgr.sendUsageProfile()
                 }
         }
     }
@@ -64,6 +69,8 @@ struct ShralpTideApp: App {
         if parts[1] != "location" {
             return
         }
+        TideUsageProfile.recordWidgetTap()
+        watchSessionMgr.sendUsageProfile()
         let query = parts.last?.components(separatedBy: "=") ?? ["empty"]
         if query.count == 2 && query[0] == "name" && query[1] != "empty" {
             let locationName = query[1].removingPercentEncoding!

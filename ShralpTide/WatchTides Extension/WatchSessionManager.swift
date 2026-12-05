@@ -65,4 +65,13 @@ import WatchKit
             delegate.refreshComplications()
         }
     }
+
+    func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        guard let data = applicationContext["usage_profile"] as? Data else { return }
+        TideUsageProfile.merge(from: data)
+        NSLog("Merged usage profile from iPhone")
+        DispatchQueue.main.async {
+            ExtensionDelegate.shared.refreshComplications()
+        }
+    }
 }
