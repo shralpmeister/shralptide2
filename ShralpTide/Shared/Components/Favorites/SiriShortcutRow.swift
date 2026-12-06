@@ -4,7 +4,8 @@
 //
 //  In-app entry points for recording custom Siri phrases such as
 //  "What's the tide?" or "When's the next high tide?" using the same system
-//  Add to Siri sheet as Dexcom.
+//  Add to Siri sheet as Dexcom. If a phrase is already added, the row edits
+//  or removes it instead of adding a duplicate.
 //
 
 import Intents
@@ -57,18 +58,25 @@ struct SiriShortcutRow: View {
     let definition: SiriShortcutDefinition
 
     @State private var showingAddToSiri = false
-    @State private var savedPhrase: String?
+    @State private var showingEdit = false
+    @State private var existingShortcut: INVoiceShortcut?
+    @State private var hasLoadedShortcut = false
 
     private var subtitle: String {
-        if let savedPhrase {
-            return "Added — \(savedPhrase)"
+        if let phrase = existingShortcut?.invocationPhrase {
+            return "Added — \(phrase)"
         }
         return "Add \"\(definition.phrase)\""
     }
 
     var body: some View {
         Button {
-            showingAddToSiri = true
+            guard hasLoadedShortcut else { return }
+            if existingShortcut == nil {
+                showingAddToSiri = true
+            } else {
+                showingEdit = true
+            }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "waveform")
@@ -89,20 +97,26 @@ struct SiriShortcutRow: View {
             }
         }
         .buttonStyle(.plain)
-        .sheet(isPresented: $showingAddToSiri) {
+        .sheet(isPresented: $showingAddToSiri, onDismiss: loadSavedShortcut) {
             AddToSiriView(definition: definition)
         }
-        .onAppear(perform: loadSavedPhrase)
+        .sheet(isPresented: $showingEdit, onDismiss: loadSavedShortcut) {
+            if let existingShortcut {
+                EditVoiceShortcutView(voiceShortcut: existingShortcut)
+            }
+        }
+        .onAppear(perform: loadSavedShortcut)
     }
 
-    private func loadSavedPhrase() {
+    private func loadSavedShortcut() {
         INVoiceShortcutCenter.shared.getAllVoiceShortcuts { shortcuts, _ in
             let match = shortcuts?.first { shortcut in
                 guard let intent = shortcut.shortcut.intent else { return false }
                 return definition.matches(intent)
             }
             DispatchQueue.main.async {
-                savedPhrase = match?.invocationPhrase
+                existingShortcut = match
+                hasLoadedShortcut = true
             }
         }
     }
@@ -141,6 +155,45 @@ private struct AddToSiriView: UIViewControllerRepresentable {
 
         func addVoiceShortcutViewControllerDidCancel(
             _ controller: INUIAddVoiceShortcutViewController
+        ) {
+            controller.dismiss(animated: true)
+        }
+    }
+}
+
+private struct EditVoiceShortcutView: UIViewControllerRepresentable {
+    let voiceShortcut: INVoiceShortcut
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        let controller = INUIEditVoiceShortcutViewController(voiceShortcut: voiceShortcut)
+        controller.delegate = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    final class Coordinator: NSObject, INUIEditVoiceShortcutViewControllerDelegate {
+        func editVoiceShortcutViewController(
+            _ controller: INUIEditVoiceShortcutViewController,
+            didUpdate voiceShortcut: INVoiceShortcut?,
+            error: Error?
+        ) {
+            controller.dismiss(animated: true)
+        }
+
+        func editVoiceShortcutViewController(
+            _ controller: INUIEditVoiceShortcutViewController,
+            didDeleteVoiceShortcutWithIdentifier deletedVoiceShortcutIdentifier: UUID
+        ) {
+            controller.dismiss(animated: true)
+        }
+
+        func editVoiceShortcutViewControllerDidCancel(
+            _ controller: INUIEditVoiceShortcutViewController
         ) {
             controller.dismiss(animated: true)
         }
