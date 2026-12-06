@@ -139,12 +139,9 @@ extension TideEntry {
             return "\(max(1, minutes))M"
         }
 
-        let hours = minutes / 60
-        if hours < 24 {
-            return "\(hours)H"
-        }
-
-        return "\(hours / 24)D"
+        // Tide events are normally a few hours apart; a value this large
+        // would indicate a data gap, so keep the old hours-only format.
+        return "\(minutes / 60)H"
     }
 
     /// The low and high that bracket the current level, so the circular
