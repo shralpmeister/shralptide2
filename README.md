@@ -12,6 +12,12 @@ command line tide tool, XTide, in a format accessible to the casual
 beach goer on the Apple mobile devices including iPhone, iPad and
 Apple Watch..
 
+What's new
+----------
+
+See [docs/whats-new.md](docs/whats-new.md) for the latest features:
+Siri tide shortcuts, Lock Screen widgets, and watch updates.
+
 Hardware and operating system requirements
 ------------------------------------------
 
@@ -62,10 +68,28 @@ stations in the local database organized by country and state/province. The
 last tide station selected will be remembered as long as ShralpTide2 remains 
 installed on the device.
 
-ShralpTide2 adds a settings page under the iOS settings app. There the units
-of measure, number of days to show tide predictions for and currents can be
-configured. It is also possible to select an alternative background skin from
-a handful of predefined choices.
+Tap the gear in the bottom bar to open ShralpTide's Settings screen. It
+includes Siri tide shortcuts, a link to the iOS Settings app (units of
+measure, number of days, currents, and background skin), and the app version.
+
+Siri
+----
+
+ShralpTide can answer tide questions with Siri. The phrases are added per
+device, so you can choose the ones you want.
+
+1. Tap the gear and find the Siri section.
+2. Tap Current tide, Next high tide, Next low tide, or Next tide.
+3. Tap Add to Siri; the suggested phrase is pre-filled.
+4. Ask, for example, "Hey Siri, what's the tide?" or "When's the next high
+   tide?"
+
+Lock Screen
+-----------
+
+Long-press the Lock Screen, tap Customize, and add a ShralpTide widget in the
+circular, rectangular, or inline slot. The circular gauge shows the low on
+the left, the high on the right, and the current level between them.
 
 Apple Watch
 -----------
