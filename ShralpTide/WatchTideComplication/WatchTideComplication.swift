@@ -121,17 +121,30 @@ extension TideEntry {
         return "\(eventHeight) \(eventType) at \(time)"
     }
 
-    /// Compact current-to-next caption for the rectangular chart complication.
+    /// Compact current-to-next caption for the rectangular chart complication,
+    /// matching the old ClockKit "3.8ft▼ → 0.4ft 4H" format.
     var chartHeaderText: String {
         guard let event = nextEvent, let eventTime = event.eventTime else {
             return "\(heightText) \(arrowSymbol)"
         }
         let eventHeight = String.tideFormatStringSmall(value: event.eventHeight, units: units)
-        let sameDay = Calendar.current.isDate(eventTime, inSameDayAs: date)
-        let time = sameDay
-            ? event.eventTimeNativeFormat
-            : "\(Self.weekdayFormatter.string(from: eventTime)) \(event.eventTimeNativeFormat)"
-        return "\(heightText) \(arrowSymbol) to \(eventHeight) @ \(time)"
+        return "\(heightText) \(arrowSymbol) → \(eventHeight) \(remainingText(to: eventTime))"
+    }
+
+    private func remainingText(to eventTime: Date) -> String {
+        let seconds = max(0, eventTime.timeIntervalSince(date))
+        let minutes = Int(seconds / 60)
+
+        if minutes < 60 {
+            return "\(max(1, minutes))M"
+        }
+
+        let hours = minutes / 60
+        if hours < 24 {
+            return "\(hours)H"
+        }
+
+        return "\(hours / 24)D"
     }
 
     /// The low and high that bracket the current level, so the circular
