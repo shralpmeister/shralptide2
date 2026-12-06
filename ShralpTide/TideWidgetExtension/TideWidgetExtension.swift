@@ -316,7 +316,6 @@ struct TideWidgetEntryView : View {
     }
 }
 
-@main
 struct TideWidget: Widget {
     let kind: String = "TideWidgetExtension"
     var body: some WidgetConfiguration {
@@ -367,5 +366,13 @@ struct TideWidget_Previews: PreviewProvider {
         TideWidgetEntryView(entry: TideEntry(date: Date(), units: .US, height: 3.76, direction: .rising, nextEvent: SDTideEvent(time: Date().addingTimeInterval(TimeInterval(25 * 60)), event: .max, andHeight: 4.6), shortLocationName: "Pearl Harbor Entrance", fullLocationName: "La Jolla (Scripps Institution Wharf), California", tide: previewTide))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .previewContext(WidgetPreviewContext(family: .accessoryRectangular))
+    }
+}
+
+@main
+struct TideWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        TideWidget()
+        TideLockScreenWidget()
     }
 }

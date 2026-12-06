@@ -13,6 +13,7 @@ struct PhoneContentView: View {
 
     @State private var isFirstLaunch = true
     @State private var showingFavorites = false
+    @State private var showingSettings = false
     @State private var pageIndex: Int = 0
     @State private var cursorLocation: CGPoint = .zero
 
@@ -34,12 +35,15 @@ struct PhoneContentView: View {
                             .frame(minHeight: proxy.size.height / 1.8, maxHeight: proxy.size.height / 1.8)
                         HStack {
                             Button(action: {
-                                UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
+                                showingSettings = true
                             }) {
                                 Image(systemName: "gearshape")
                                     .font(.system(size: 24))
                             }
                             .padding(.leading)
+                            .sheet(isPresented: $showingSettings) {
+                                SettingsView()
+                            }
                             Spacer()
                             Button(action: { showingFavorites = true }) {
                                 Image(systemName: "list.bullet")

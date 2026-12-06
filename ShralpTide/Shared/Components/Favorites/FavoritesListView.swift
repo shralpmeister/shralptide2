@@ -60,6 +60,13 @@ struct FavoritesListView: View {
                         }
                     }
                     .listRowBackground(Color.clear)
+
+                    Section(header: Text("Siri").foregroundStyle(.white)) {
+                        ForEach(SiriShortcutDefinition.all, id: \.title) { definition in
+                            SiriShortcutRow(definition: definition)
+                        }
+                    }
+                    .listRowBackground(Color.black.opacity(0.6))
                 }
                 .scrollContentBackground(Visibility.hidden)
                 .listStyle(GroupedListStyle())

@@ -1,0 +1,148 @@
+//
+//  SiriShortcutRow.swift
+//  ShralpTide
+//
+//  In-app entry points for recording custom Siri phrases such as
+//  "What's the tide?" or "When's the next high tide?" using the same system
+//  Add to Siri sheet as Dexcom.
+//
+
+import Intents
+import IntentsUI
+import SwiftUI
+
+struct SiriShortcutDefinition {
+    let title: String
+    let phrase: String
+    let buildIntent: () -> INIntent
+    let matches: (INIntent) -> Bool
+
+    static let currentTide = SiriShortcutDefinition(
+        title: "Current tide",
+        phrase: "What's the tide",
+        buildIntent: { TideReportIntent() },
+        matches: { $0 is TideReportIntent }
+    )
+
+    static let nextHighTide = SiriShortcutDefinition(
+        title: "Next high tide",
+        phrase: "When's the next high tide",
+        buildIntent: { NextHighTideIntent() },
+        matches: { $0 is NextHighTideIntent }
+    )
+
+    static let nextLowTide = SiriShortcutDefinition(
+        title: "Next low tide",
+        phrase: "When's the next low tide",
+        buildIntent: { NextLowTideIntent() },
+        matches: { $0 is NextLowTideIntent }
+    )
+
+    static let nextTide = SiriShortcutDefinition(
+        title: "Next tide",
+        phrase: "When's the next tide",
+        buildIntent: { NextTideIntent() },
+        matches: { $0 is NextTideIntent }
+    )
+
+    static let all: [SiriShortcutDefinition] = [
+        currentTide,
+        nextHighTide,
+        nextLowTide,
+        nextTide
+    ]
+}
+
+struct SiriShortcutRow: View {
+    let definition: SiriShortcutDefinition
+
+    @State private var showingAddToSiri = false
+    @State private var savedPhrase: String?
+
+    private var subtitle: String {
+        if let savedPhrase {
+            return "Added — \(savedPhrase)"
+        }
+        return "Add \"\(definition.phrase)\""
+    }
+
+    var body: some View {
+        Button {
+            showingAddToSiri = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "waveform")
+                    .font(.system(size: 20))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(definition.title)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $showingAddToSiri) {
+            AddToSiriView(definition: definition)
+        }
+        .onAppear(perform: loadSavedPhrase)
+    }
+
+    private func loadSavedPhrase() {
+        INVoiceShortcutCenter.shared.getAllVoiceShortcuts { shortcuts, _ in
+            let match = shortcuts?.first { shortcut in
+                guard let intent = shortcut.shortcut.intent else { return false }
+                return definition.matches(intent)
+            }
+            DispatchQueue.main.async {
+                savedPhrase = match?.invocationPhrase
+            }
+        }
+    }
+}
+
+private struct AddToSiriView: UIViewControllerRepresentable {
+    let definition: SiriShortcutDefinition
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        let intent = definition.buildIntent()
+        intent.suggestedInvocationPhrase = definition.phrase
+
+        guard let shortcut = INShortcut(intent: intent) else {
+            return UIViewController()
+        }
+
+        let controller = INUIAddVoiceShortcutViewController(shortcut: shortcut)
+        controller.delegate = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    final class Coordinator: NSObject, INUIAddVoiceShortcutViewControllerDelegate {
+        func addVoiceShortcutViewController(
+            _ controller: INUIAddVoiceShortcutViewController,
+            didFinishWith voiceShortcut: INVoiceShortcut?,
+            error: Error?
+        ) {
+            controller.dismiss(animated: true)
+        }
+
+        func addVoiceShortcutViewControllerDidCancel(
+            _ controller: INUIAddVoiceShortcutViewController
+        ) {
+            controller.dismiss(animated: true)
+        }
+    }
+}

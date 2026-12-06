@@ -9,6 +9,7 @@ import Foundation
 import MapKit
 import ShralpTideFramework
 import SwiftUI
+import WidgetKit
 
 protocol AppStateInteractor {
     func updateState(appState: AppState, settings: UserSettings)
@@ -39,6 +40,17 @@ class CoreDataAppStateInteractor: AppStateInteractor {
             forStationName: stationName, forDays: settings.daysPref, withUnits: units
         )
         appState.refreshTideLevel()
+
+        if let chart = appState.tideChartData {
+            TideGlanceSnapshot.save(
+                TideGlanceSnapshot.build(
+                    tide: chart,
+                    stationName: stationName,
+                    units: units
+                )
+            )
+            WidgetCenter.shared.reloadTimelines(ofKind: TideGlanceSnapshot.widgetKind)
+        }
     }
 
     func addFavoriteLegacyLocation(name: String) {

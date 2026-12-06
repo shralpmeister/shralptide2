@@ -28,8 +28,29 @@ extension String {
         return String(format: "%1.2f%@", value, String.localizedUnit(units: units))
     }
 
+    /// Rounds a tide reading using decimal arithmetic. Formatting the `Float`
+    /// directly with `%1.1f` can round 1.15 down to 1.1 (and 5.85 to 5.8)
+    /// because the engine stores readings as `Float`.
+    static func tideRoundedValue(value: Float, fractionDigits: Int = 1) -> String {
+        let source = String(format: "%.2f", value)
+        let decimal = NSDecimalNumber(
+            string: source,
+            locale: Locale(identifier: "en_US_POSIX")
+        )
+        let handler = NSDecimalNumberHandler(
+            roundingMode: .plain,
+            scale: Int16(fractionDigits),
+            raiseOnExactness: false,
+            raiseOnOverflow: false,
+            raiseOnUnderflow: false,
+            raiseOnDivideByZero: false
+        )
+        let rounded = decimal.rounding(accordingToBehavior: handler)
+        return String(format: "%.\(fractionDigits)f", rounded.doubleValue)
+    }
+
     static func tideFormatStringSmall(value: Float, units: SDTideUnitsPref) -> String {
-        return String(format: "%1.1f%@", value, String.localizedUnit(units: units))
+        return tideRoundedValue(value: value) + String.localizedUnit(units: units)
     }
 
     static func directionIndicator(_ direction: SDTideStateRiseFall) -> String {

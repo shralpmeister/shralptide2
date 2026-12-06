@@ -120,6 +120,55 @@ extension TideEntry {
             : "\(Self.weekdayFormatter.string(from: eventTime)) \(event.eventTimeNativeFormat)"
         return "\(eventHeight) \(eventType) at \(time)"
     }
+
+    /// The low and high that bracket the current level, so the circular
+    /// complication reads as a water level gauge: low at the start of the
+    /// ring, high at the end. When falling, the high it fell from is used;
+    /// when rising, the high it is heading toward.
+    var cycleLow: SDTideEvent? {
+        direction == .falling
+            ? nextEvent(of: .min, after: date)
+            : previousEvent(of: .min, before: date)
+    }
+
+    var cycleHigh: SDTideEvent? {
+        direction == .falling
+            ? previousEvent(of: .max, before: date)
+            : nextEvent(of: .max, after: date)
+    }
+
+    var levelFraction: CGFloat {
+        guard let low = cycleLow, let high = cycleHigh else { return 0.5 }
+        let lowValue = CGFloat(low.eventHeight)
+        let highValue = CGFloat(high.eventHeight)
+        let span = highValue - lowValue
+        guard abs(span) > 0.0001 else { return 0.5 }
+        return min(max((CGFloat(height) - lowValue) / span, 0), 1)
+    }
+
+    private func nextEvent(of type: SDTideState, after date: Date) -> SDTideEvent? {
+        tide.events.compactMap { event -> SDTideEvent? in
+            guard let time = event.eventTime, time > date, event.eventType == type else {
+                return nil
+            }
+            return event
+        }
+        .min { lhs, rhs in
+            (lhs.eventTime ?? .distantFuture) < (rhs.eventTime ?? .distantFuture)
+        }
+    }
+
+    private func previousEvent(of type: SDTideState, before date: Date) -> SDTideEvent? {
+        tide.events.compactMap { event -> SDTideEvent? in
+            guard let time = event.eventTime, time < date, event.eventType == type else {
+                return nil
+            }
+            return event
+        }
+        .max { lhs, rhs in
+            (lhs.eventTime ?? .distantPast) < (rhs.eventTime ?? .distantPast)
+        }
+    }
 }
 
 // MARK: - Data
@@ -468,10 +517,7 @@ private struct TideCircularGauge: View {
     private var isFullColor: Bool { renderingMode == .fullColor }
 
     private var fraction: CGFloat {
-        let low = CGFloat(entry.tide.lowestTide.floatValue)
-        let high = CGFloat(entry.tide.highestTide.floatValue)
-        guard high > low else { return 0.5 }
-        return min(max((CGFloat(entry.height) - low) / (high - low), 0), 1)
+        entry.levelFraction
     }
 
     var body: some View {
