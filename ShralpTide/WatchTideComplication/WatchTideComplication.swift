@@ -133,15 +133,17 @@ extension TideEntry {
 
     private func remainingText(to eventTime: Date) -> String {
         let seconds = max(0, eventTime.timeIntervalSince(date))
-        let minutes = Int(seconds / 60)
+        let totalMinutes = Int(seconds / 60)
 
-        if minutes < 60 {
-            return "\(max(1, minutes))M"
+        if totalMinutes < 60 {
+            return "\(max(1, totalMinutes))M"
         }
 
-        // Tide events are normally a few hours apart; a value this large
-        // would indicate a data gap, so keep the old hours-only format.
-        return "\(minutes / 60)H"
+        let hours = totalMinutes / 60
+        let minutes = totalMinutes % 60
+        guard minutes > 0 else { return "\(hours)H" }
+
+        return "\(hours)H:\(String(format: "%02d", minutes))M"
     }
 
     /// The low and high that bracket the current level, so the circular
