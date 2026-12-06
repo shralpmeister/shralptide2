@@ -16,6 +16,8 @@ struct ShralpTideApp: App {
     @StateObject private var appState = AppState()
 
     @State private var isFirstLaunch = true
+    @State private var showingWhatsNew = false
+    @AppStorage("whatsNewSeenID") private var whatsNewSeenID = ""
 
     @Environment(\.watchSessionManager) var watchSessionMgr: WatchSessionManager
 
@@ -49,6 +51,16 @@ struct ShralpTideApp: App {
                     self.watchSessionMgr.appState = appState
                     self.watchSessionMgr.startSession()
                     self.watchSessionMgr.sendUsageProfile()
+
+                    if whatsNewSeenID != WhatsNew.currentID {
+                        showingWhatsNew = true
+                    }
+                }
+                .sheet(
+                    isPresented: $showingWhatsNew,
+                    onDismiss: { whatsNewSeenID = WhatsNew.currentID }
+                ) {
+                    WhatsNewView()
                 }
         }
     }
