@@ -793,6 +793,7 @@ struct WatchTideComplicationEntryView: View {
                                 design: .rounded
                             )
                         )
+                        .foregroundStyle(accentColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     Text(entry.unitShortText)
