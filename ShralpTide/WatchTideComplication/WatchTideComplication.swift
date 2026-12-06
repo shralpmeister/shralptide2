@@ -89,6 +89,14 @@ extension TideEntry {
         String.tideFormatStringSmall(value: height, units: units)
     }
 
+    var heightValueText: String {
+        String.tideRoundedValue(value: height)
+    }
+
+    var unitShortText: String {
+        units == .METRIC ? "m" : "ft"
+    }
+
     var arrowSymbol: String {
         direction == .falling ? String.DownSymbol : String.UpSymbol
     }
@@ -121,29 +129,30 @@ extension TideEntry {
         return "\(eventHeight) \(eventType) at \(time)"
     }
 
-    /// Compact current-to-next caption for the rectangular chart complication,
-    /// matching the old ClockKit "3.8ft▼ → 0.4ft 4H" format.
-    var chartHeaderText: String {
-        guard let event = nextEvent, let eventTime = event.eventTime else {
-            return "\(heightText) \(arrowSymbol)"
-        }
+    /// Current-to-next part of the rectangular chart caption.
+    var chartCurrentToNextText: String {
+        guard let event = nextEvent else { return "\(heightText) \(arrowSymbol)" }
         let eventHeight = String.tideFormatStringSmall(value: event.eventHeight, units: units)
-        return "\(heightText) \(arrowSymbol) → \(eventHeight) \(remainingText(to: eventTime))"
+        return "\(heightText) \(arrowSymbol) → \(eventHeight)"
     }
 
-    private func remainingText(to eventTime: Date) -> String {
+    /// Compact hours/minutes until the next event, or nil if there is none.
+    var remainingParts: (hours: String?, minutes: String?)? {
+        guard let eventTime = nextEvent?.eventTime else { return nil }
         let seconds = max(0, eventTime.timeIntervalSince(date))
         let totalMinutes = Int(seconds / 60)
 
         if totalMinutes < 60 {
-            return "\(max(1, totalMinutes))M"
+            return (nil, "\(max(1, totalMinutes))")
         }
 
         let hours = totalMinutes / 60
         let minutes = totalMinutes % 60
-        guard minutes > 0 else { return "\(hours)H" }
+        if minutes == 0 {
+            return ("\(hours)", nil)
+        }
 
-        return "\(hours)H:\(String(format: "%02d", minutes))M"
+        return ("\(hours)", String(format: "%02d", minutes))
     }
 
     /// The low and high that bracket the current level, so the circular
@@ -192,6 +201,32 @@ extension TideEntry {
         }
         .max { lhs, rhs in
             (lhs.eventTime ?? .distantPast) < (rhs.eventTime ?? .distantPast)
+        }
+    }
+}
+
+/// Hours/minutes with smaller unit letters: 3H 25M.
+private struct RemainingTimeText: View {
+    let hours: String?
+    let minutes: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            if let hours {
+                Text(hours)
+                Text("H")
+                    .font(.system(size: 8, weight: .semibold))
+            }
+
+            if hours != nil, minutes != nil {
+                Text(" ")
+            }
+
+            if let minutes {
+                Text(minutes)
+                Text("M")
+                    .font(.system(size: 8, weight: .semibold))
+            }
         }
     }
 }
@@ -672,11 +707,17 @@ struct WatchTideComplicationEntryView: View {
                     .foregroundStyle(accentColor)
             }
 
-            Text(entry.nextEventText)
-                .font(.caption2)
-                .foregroundStyle(isFullColor ? Color.white.opacity(0.8) : Color.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.65)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(entry.nextEventHeadline ?? "No upcoming tide")
+                if let parts = entry.remainingParts {
+                    Text("in")
+                    RemainingTimeText(hours: parts.hours, minutes: parts.minutes)
+                }
+            }
+            .font(.caption2)
+            .foregroundStyle(isFullColor ? Color.white.opacity(0.8) : Color.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(isFullColor ? Color.white : Color.primary)
@@ -695,10 +736,16 @@ struct WatchTideComplicationEntryView: View {
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(accentColor)
             }
-            Text(entry.nextEventText)
-                .font(.caption2)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(entry.nextEventHeadline ?? "No upcoming tide")
+                if let parts = entry.remainingParts {
+                    Text("in")
+                    RemainingTimeText(hours: parts.hours, minutes: parts.minutes)
+                }
+            }
+            .font(.caption2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
         }
         .foregroundStyle(isFullColor ? Color.white : Color.primary)
         .padding(.horizontal, 8)
@@ -721,14 +768,51 @@ struct WatchTideComplicationEntryView: View {
     }
 
     private var cornerContent: some View {
-        VStack(spacing: 0) {
-            Text(entry.arrowSymbol)
-                .font(.caption2)
-            Text(entry.heightText)
-                .font(.system(size: 12, weight: .semibold))
-                .minimumScaleFactor(0.5)
+        GeometryReader { proxy in
+            let diameter = min(proxy.size.width, proxy.size.height)
+            let lineWidth = max(2.5, diameter * 0.12)
+
+            ZStack {
+                Circle()
+                    .stroke(accentColor.opacity(0.22), lineWidth: lineWidth)
+
+                Circle()
+                    .trim(from: 0, to: entry.levelFraction)
+                    .stroke(
+                        accentColor,
+                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-90))
+
+                HStack(alignment: .firstTextBaseline, spacing: 1) {
+                    Text(entry.heightValueText)
+                        .font(
+                            .system(
+                                size: max(9, diameter * 0.30),
+                                weight: .bold,
+                                design: .rounded
+                            )
+                        )
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Text(entry.unitShortText)
+                        .font(
+                            .system(
+                                size: max(6, diameter * 0.13),
+                                weight: .semibold,
+                                design: .rounded
+                            )
+                        )
+                    Text(entry.arrowSymbol)
+                        .font(.system(size: max(7, diameter * 0.15), weight: .bold))
+                        .foregroundStyle(accentColor)
+                }
+                .frame(width: diameter * 0.76)
+            }
+            .padding(lineWidth / 2)
+            .frame(width: diameter, height: diameter)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .widgetLabel(entry.stationName)
     }
 }
 
@@ -741,10 +825,15 @@ struct TideChartEntryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(entry.chartHeaderText)
-                .font(.caption2)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(entry.chartCurrentToNextText)
+                if let parts = entry.remainingParts {
+                    RemainingTimeText(hours: parts.hours, minutes: parts.minutes)
+                }
+            }
+            .font(.caption2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             TideGraph(tide: entry.tide, date: entry.date)
         }
         .foregroundStyle(isFullColor ? Color.white : Color.primary)
@@ -769,17 +858,22 @@ struct TideNextEventEntryView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
-            if let headline = entry.nextEventHeadline,
-               let time = entry.nextEventTimeText {
+            if let headline = entry.nextEventHeadline {
                 Text(headline)
                     .font(.system(size: 19, weight: .bold, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text("\(time) · now \(entry.heightText) \(entry.arrowSymbol)")
-                    .font(.caption2)
-                    .foregroundStyle(isFullColor ? Color.white.opacity(0.8) : Color.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text("in")
+                    if let parts = entry.remainingParts {
+                        RemainingTimeText(hours: parts.hours, minutes: parts.minutes)
+                    }
+                    Text("· now \(entry.heightText) \(entry.arrowSymbol)")
+                }
+                .font(.caption2)
+                .foregroundStyle(isFullColor ? Color.white.opacity(0.8) : Color.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
             } else {
                 Text("No upcoming tide")
                     .font(.headline)
