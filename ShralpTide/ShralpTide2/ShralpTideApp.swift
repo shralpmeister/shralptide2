@@ -17,9 +17,19 @@ struct ShralpTideApp: App {
 
     @State private var isFirstLaunch = true
     @State private var showingWhatsNew = false
+    @State private var showingStationPicker = false
     @AppStorage("whatsNewSeenID") private var whatsNewSeenID = ""
+    @AppStorage("hasLaunchedBefore") private var hasLaunchedBefore = false
+    @AppStorage("hasCompletedInitialStationSelection")
+    private var hasCompletedInitialStationSelection = false
 
     @Environment(\.watchSessionManager) var watchSessionMgr: WatchSessionManager
+
+    private let hadExistingStore: Bool
+
+    init() {
+        hadExistingStore = Self.existingStoreExists()
+    }
 
     private var idiom: UIUserInterfaceIdiom { UIDevice.current.userInterfaceIdiom }
 
@@ -52,7 +62,23 @@ struct ShralpTideApp: App {
                     self.watchSessionMgr.startSession()
                     self.watchSessionMgr.sendUsageProfile()
 
-                    if whatsNewSeenID != WhatsNew.currentID {
+                    if !hasLaunchedBefore {
+                        hasLaunchedBefore = true
+
+                        if hadExistingStore {
+                            hasCompletedInitialStationSelection = true
+                            if whatsNewSeenID != WhatsNew.currentID {
+                                showingWhatsNew = true
+                            }
+                        } else {
+                            // New install: the station picker is the first-run
+                            // experience, so skip the What's New sheet.
+                            whatsNewSeenID = WhatsNew.currentID
+                            showingStationPicker = true
+                        }
+                    } else if !hasCompletedInitialStationSelection {
+                        showingStationPicker = true
+                    } else if whatsNewSeenID != WhatsNew.currentID {
                         showingWhatsNew = true
                     }
                 }
@@ -62,7 +88,26 @@ struct ShralpTideApp: App {
                 ) {
                     WhatsNewView()
                 }
+                .fullScreenCover(isPresented: $showingStationPicker) {
+                    FirstRunStationPicker {
+                        hasCompletedInitialStationSelection = true
+                        showingStationPicker = false
+                    }
+                    .environmentObject(appState)
+                    .environmentObject(appState.config)
+                }
         }
+    }
+
+    private static func existingStoreExists() -> Bool {
+        guard let directory = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: TideGlanceSnapshot.suiteName
+        ) else {
+            return false
+        }
+        return FileManager.default.fileExists(
+            atPath: directory.appendingPathComponent("datastore.sqlite").path
+        )
     }
 
     private func contentView() -> some View {
