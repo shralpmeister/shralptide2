@@ -9,14 +9,95 @@
 import Foundation
 import ShralpTideFramework
 
+struct TideChartPoint {
+    /// 0 at the start of the current cycle, 1 at the next event.
+    let x: Double
+    /// 0 at the low of the cycle, 1 at the high.
+    let y: Double
+}
+
+struct TideChartData {
+    let points: [TideChartPoint]
+    let nowX: Double
+    let nowY: Double
+    let startText: String
+    let endText: String
+}
+
 struct TideReport {
     let tide: SDTide?
+    let date: Date
     let station: String
     let height: Float
     let rising: Bool
     let units: SDTideUnitsPref
     let nextEvent: TideReportEvent?
+    let chart: TideChartData?
     let unavailable: Bool
+
+    var valueText: String {
+        rounded(height)
+    }
+
+    var shortUnit: String {
+        units == .METRIC ? "m" : "ft"
+    }
+
+    var heightText: String {
+        "\(valueText) \(shortUnit)"
+    }
+
+    var arrowSymbol: String {
+        rising ? "▲" : "▼"
+    }
+
+    var unitWord: String {
+        units == .METRIC ? "meters" : "feet"
+    }
+
+    var nextHeightText: String {
+        guard let nextEvent else { return "" }
+        return "\(rounded(nextEvent.height)) \(shortUnit)"
+    }
+
+    var remainingText: String {
+        guard let nextEvent else { return "" }
+        let seconds = max(0, nextEvent.time.timeIntervalSince(date))
+        let totalMinutes = Int(seconds / 60)
+
+        if totalMinutes < 60 {
+            return "\(max(1, totalMinutes))M"
+        }
+
+        let hours = totalMinutes / 60
+        let minutes = totalMinutes % 60
+        guard minutes > 0 else { return "\(hours)H" }
+
+        return "\(hours)H:\(String(format: "%02d", minutes))M"
+    }
+
+    var nextEventTimeText: String {
+        guard let nextEvent else { return "" }
+        let time = DateFormatter.localizedString(
+            from: nextEvent.time,
+            dateStyle: .none,
+            timeStyle: .short
+        )
+        if Calendar.current.isDate(nextEvent.time, inSameDayAs: date) {
+            return time
+        }
+        let day = DateFormatter.localizedString(
+            from: nextEvent.time,
+            dateStyle: .short,
+            timeStyle: .none
+        )
+        return "\(day) \(time)"
+    }
+
+    var nextEventSummary: String {
+        guard let nextEvent else { return "" }
+        return "next \(nextEvent.type) \(nextHeightText) in \(remainingText)"
+    }
 
     var text: String {
         guard !unavailable else {
@@ -38,10 +119,6 @@ struct TideReport {
         return "The tide at \(station) is \(reading) and \(direction). "
             + "The next \(nextEvent.type) tide is \(rounded(nextEvent.height)) "
             + "\(unitWord) at \(time)."
-    }
-
-    private var unitWord: String {
-        units == .METRIC ? "meters" : "feet"
     }
 
     private func rounded(_ value: Float) -> String {
@@ -132,11 +209,13 @@ enum TideReportProvider {
         guard let tide = tide(station: station, units: units, now: now) else {
             return TideReport(
                 tide: nil,
+                date: now,
                 station: shortName(station),
                 height: 0,
                 rising: true,
                 units: units,
                 nextEvent: nil,
+                chart: nil,
                 unavailable: true
             )
         }
@@ -148,11 +227,13 @@ enum TideReportProvider {
 
         return TideReport(
             tide: tide,
+            date: now,
             station: shortName(tide.shortLocationName ?? station),
             height: height,
             rising: rising,
             units: units,
             nextEvent: next,
+            chart: makeChart(tide: tide, now: now, height: height, units: units),
             unavailable: false
         )
     }
@@ -207,6 +288,101 @@ enum TideReportProvider {
             )
         }
         .min { $0.time < $1.time }
+    }
+
+    private static func makeChart(
+        tide: SDTide,
+        now: Date,
+        height: Float,
+        units: SDTideUnitsPref
+    ) -> TideChartData? {
+        let rising = tide.tideDirection(forTime: now.timeInMinutesSinceMidnight()) == .rising
+
+        let start: SDTideEvent?
+        let end: SDTideEvent?
+        if rising {
+            start = event(of: .min, in: tide, before: now)
+            end = event(of: .max, in: tide, after: now)
+        } else {
+            start = event(of: .max, in: tide, before: now)
+            end = event(of: .min, in: tide, after: now)
+        }
+
+        guard let start,
+              let end,
+              let startTime = start.eventTime,
+              let endTime = end.eventTime,
+              endTime > startTime else {
+            return nil
+        }
+
+        let low = min(start.eventHeight, end.eventHeight)
+        let high = max(start.eventHeight, end.eventHeight)
+        let span = high - low
+        guard span > 0.0001 else { return nil }
+
+        func normalized(_ value: Float) -> Double {
+            Double(min(max((value - low) / span, 0), 1))
+        }
+
+        let total = endTime.timeIntervalSince(startTime)
+        var points: [TideChartPoint] = [
+            TideChartPoint(x: 0, y: normalized(start.eventHeight))
+        ]
+
+        let intervals = (tide.allIntervals ?? [])
+            .filter { $0.time > startTime && $0.time < endTime }
+        for interval in intervals {
+            let x = interval.time.timeIntervalSince(startTime) / total
+            points.append(TideChartPoint(x: x, y: normalized(interval.height)))
+        }
+
+        points.append(TideChartPoint(x: 1, y: normalized(end.eventHeight)))
+
+        let nowX = min(max(now.timeIntervalSince(startTime) / total, 0), 1)
+        let nowY = normalized(height)
+        let shortUnit = units == .METRIC ? "m" : "ft"
+
+        let startLabel = start.eventType == .min ? "Low" : "High"
+        let endLabel = end.eventType == .min ? "Low" : "High"
+        let startText = "\(startLabel) \(String.tideRoundedValue(value: start.eventHeight)) \(shortUnit)"
+        let endText = "\(endLabel) \(String.tideRoundedValue(value: end.eventHeight)) \(shortUnit)"
+
+        return TideChartData(
+            points: points,
+            nowX: nowX,
+            nowY: nowY,
+            startText: startText,
+            endText: endText
+        )
+    }
+
+    private static func event(
+        of type: SDTideState,
+        in tide: SDTide,
+        after date: Date
+    ) -> SDTideEvent? {
+        tide.events.compactMap { event -> SDTideEvent? in
+            guard let time = event.eventTime, time > date, event.eventType == type else {
+                return nil
+            }
+            return event
+        }
+        .min { ($0.eventTime ?? .distantFuture) < ($1.eventTime ?? .distantFuture) }
+    }
+
+    private static func event(
+        of type: SDTideState,
+        in tide: SDTide,
+        before date: Date
+    ) -> SDTideEvent? {
+        tide.events.compactMap { event -> SDTideEvent? in
+            guard let time = event.eventTime, time < date, event.eventType == type else {
+                return nil
+            }
+            return event
+        }
+        .max { ($0.eventTime ?? .distantPast) < ($1.eventTime ?? .distantPast) }
     }
 
     static func tide(

@@ -10,6 +10,7 @@
 import AppIntents
 import Foundation
 import ShralpTideFramework
+import SwiftUI
 import WidgetKit
 
 struct TideIntent: AppIntent {
@@ -19,9 +20,13 @@ struct TideIntent: AppIntent {
     )
     static var openAppWhenRun: Bool = false
 
-    func perform() async throws -> some IntentResult & ProvidesDialog {
+    func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView & ReturnsValue<TideReportEntity> {
         let report = TideIntentRunner.report()
-        return .result(dialog: "\(report.text)")
+        return .result(
+            value: TideReportEntity(report: report),
+            dialog: "\(report.text)",
+            view: TideSnippetView(report: report)
+        )
     }
 }
 

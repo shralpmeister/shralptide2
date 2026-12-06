@@ -180,6 +180,7 @@
 		DCF0E000000000000000000C /* TideReportProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCF0E0000000000000000007 /* TideReportProvider.swift */; };
 		DCF0E000000000000000000D /* WhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCF0E000000000000000000E /* WhatsNewView.swift */; };
 		DCF0F0000000000000000002 /* FirstRunStationPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCF0F0000000000000000001 /* FirstRunStationPicker.swift */; };
+		DCF0F0000000000000000005 /* TideSnippetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCF0F0000000000000000004 /* TideSnippetView.swift */; };
 		DCF0A100000000000000000E /* ShralpTideFramework.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DC0191662CAA0877008ECA6F /* ShralpTideFramework.framework */; };
 		DCF0A100000000000000000F /* String.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36BB263BB87800DA83E1 /* String.swift */; };
 		DCF0A1000000000000000010 /* SDTide.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3B36B9263BB87800DA83E1 /* SDTide.swift */; };
@@ -362,6 +363,7 @@
 		DCF0E000000000000000000B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		DCF0E000000000000000000E /* WhatsNewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewView.swift; sourceTree = "<group>"; };
 		DCF0F0000000000000000001 /* FirstRunStationPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstRunStationPicker.swift; sourceTree = "<group>"; };
+		DCF0F0000000000000000004 /* TideSnippetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TideSnippetView.swift; sourceTree = "<group>"; };
 		DC26BAE924BB807900453A5F /* PhoneContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneContentView.swift; sourceTree = "<group>"; };
 		DC26BAEA24BB807B00453A5F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DC26BAEF24BB807B00453A5F /* ShralpTide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShralpTide.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -740,6 +742,7 @@
 				DC0DE59A258D577F00FD75A0 /* ShralpTide.entitlements */,
 				DC26BAE824BB807900453A5F /* ShralpTideApp.swift */,
 				DCF0E0000000000000000002 /* TideIntent.swift */,
+				DCF0F0000000000000000004 /* TideSnippetView.swift */,
 				DC86D9F0264847CC000C9CE4 /* WatchSessionManager.swift */,
 				DC26BAF224BB807B00453A5F /* Info.plist */,
 			);
@@ -1229,6 +1232,7 @@
 				DCF0C0000000000000000005 /* TideUsageProfile.swift in Sources */,
 				DCF0D0000000000000000002 /* TideGlanceSnapshot.swift in Sources */,
 				DCF0E0000000000000000001 /* TideIntent.swift in Sources */,
+				DCF0F0000000000000000005 /* TideSnippetView.swift in Sources */,
 				DCF0E0000000000000000003 /* TideReportProvider.swift in Sources */,
 				DCF0E0000000000000000009 /* SiriShortcutRow.swift in Sources */,
 				DCF0E000000000000000000A /* SettingsView.swift in Sources */,
@@ -1432,7 +1436,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_ENTITLEMENTS = WatchTideComplication/WatchTideComplication.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1476,7 +1480,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_ENTITLEMENTS = WatchTideComplication/WatchTideComplication.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1519,7 +1523,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = WatchTides/WatchTides.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = WatchTides/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1545,7 +1549,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = WatchTides/WatchTides.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = WatchTides/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1704,7 +1708,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ShralpTide2/ShralpTide.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				ENABLE_PREVIEWS = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
@@ -1743,7 +1747,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ShralpTide2/ShralpTide.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1869,7 +1873,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = TideWidgetExtension/TideWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				INFOPLIST_FILE = TideWidgetExtension/Info.plist;
@@ -1898,7 +1902,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = TideWidgetExtension/TideWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = TideWidgetExtension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1925,7 +1929,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = LocationIntentsExtension/LocationIntentsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				INFOPLIST_FILE = LocationIntentsExtension/Info.plist;
@@ -1951,7 +1955,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = LocationIntentsExtension/LocationIntentsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2018;
+				CURRENT_PROJECT_VERSION = 2019;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = LocationIntentsExtension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

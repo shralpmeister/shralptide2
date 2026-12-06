@@ -206,6 +206,23 @@ final class TideReportProviderTests: XCTestCase {
         XCTAssertTrue(low.text.contains("next low tide"))
     }
 
+    func testReportIncludesChartAndDisplayValues() throws {
+        let now = try noon()
+        let report = TideReportProvider.report(station: station, units: .US, now: now)
+
+        let chart = try XCTUnwrap(report.chart)
+        XCTAssertGreaterThan(chart.points.count, 2)
+        XCTAssertTrue((0...1).contains(chart.nowX))
+        XCTAssertTrue((0...1).contains(chart.nowY))
+        XCTAssertFalse(chart.startText.isEmpty)
+        XCTAssertFalse(chart.endText.isEmpty)
+
+        XCTAssertTrue(report.heightText.hasSuffix("ft"))
+        XCTAssertFalse(report.remainingText.isEmpty)
+        XCTAssertNotNil(report.nextEvent)
+        XCTAssertTrue(["high", "low"].contains(report.nextEvent?.type ?? ""))
+    }
+
     func testNextTideIsHighOrLow() throws {
         let now = try noon()
         let report = TideReportProvider.nextEventReport(
