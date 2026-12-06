@@ -121,6 +121,19 @@ extension TideEntry {
         return "\(eventHeight) \(eventType) at \(time)"
     }
 
+    /// Compact current-to-next caption for the rectangular chart complication.
+    var chartHeaderText: String {
+        guard let event = nextEvent, let eventTime = event.eventTime else {
+            return "\(heightText) \(arrowSymbol)"
+        }
+        let eventHeight = String.tideFormatStringSmall(value: event.eventHeight, units: units)
+        let sameDay = Calendar.current.isDate(eventTime, inSameDayAs: date)
+        let time = sameDay
+            ? event.eventTimeNativeFormat
+            : "\(Self.weekdayFormatter.string(from: eventTime)) \(event.eventTimeNativeFormat)"
+        return "\(heightText) \(arrowSymbol) to \(eventHeight) @ \(time)"
+    }
+
     /// The low and high that bracket the current level, so the circular
     /// complication reads as a water level gauge: low at the start of the
     /// ring, high at the end. When falling, the high it fell from is used;
@@ -680,16 +693,28 @@ struct WatchTideComplicationEntryView: View {
         .padding(.vertical, 6)
     }
 
+    @ViewBuilder
     private var corner: some View {
-        ZStack {
-            AccessoryWidgetBackground()
-            VStack(spacing: 0) {
-                Text(entry.arrowSymbol)
-                    .font(.caption2)
-                Text(entry.heightText)
-                    .font(.system(size: 12, weight: .semibold))
-                    .minimumScaleFactor(0.5)
+        if #available(watchOS 10.0, *) {
+            cornerContent
+                .containerBackground(for: .widget) {
+                    AccessoryWidgetBackground()
+                }
+        } else {
+            ZStack {
+                AccessoryWidgetBackground()
+                cornerContent
             }
+        }
+    }
+
+    private var cornerContent: some View {
+        VStack(spacing: 0) {
+            Text(entry.arrowSymbol)
+                .font(.caption2)
+            Text(entry.heightText)
+                .font(.system(size: 12, weight: .semibold))
+                .minimumScaleFactor(0.5)
         }
         .widgetLabel(entry.stationName)
     }
@@ -704,7 +729,7 @@ struct TideChartEntryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(entry.nextEventText)
+            Text(entry.chartHeaderText)
                 .font(.caption2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
