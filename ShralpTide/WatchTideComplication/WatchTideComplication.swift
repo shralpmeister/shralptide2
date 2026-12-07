@@ -97,6 +97,16 @@ extension TideEntry {
         units == .METRIC ? "m" : "ft"
     }
 
+    var lowHeightText: String {
+        guard let event = cycleLow else { return "–" }
+        return String.tideRoundedValue(value: event.eventHeight)
+    }
+
+    var highHeightText: String {
+        guard let event = cycleHigh else { return "–" }
+        return String.tideRoundedValue(value: event.eventHeight)
+    }
+
     var arrowSymbol: String {
         direction == .falling ? String.DownSymbol : String.UpSymbol
     }
@@ -785,6 +795,14 @@ struct WatchTideComplicationEntryView: View {
         .widgetLabel {
             Gauge(value: entry.levelFraction, in: 0...1) {
                 EmptyView()
+            } currentValueLabel: {
+                EmptyView()
+            } minimumValueLabel: {
+                Text(entry.lowHeightText)
+                    .font(.system(size: 8, weight: .semibold, design: .rounded))
+            } maximumValueLabel: {
+                Text(entry.highHeightText)
+                    .font(.system(size: 8, weight: .semibold, design: .rounded))
             }
             .gaugeStyle(.accessoryLinearCapacity)
             .tint(accentColor)
