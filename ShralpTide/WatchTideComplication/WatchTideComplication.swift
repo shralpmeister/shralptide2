@@ -792,20 +792,21 @@ struct WatchTideComplicationEntryView: View {
                 .font(.system(size: 8, weight: .bold))
                 .foregroundStyle(accentColor)
         }
+        .widgetCurvesContent()
         .widgetLabel {
-            Gauge(value: entry.levelFraction, in: 0...1) {
-                EmptyView()
-            } currentValueLabel: {
-                EmptyView()
-            } minimumValueLabel: {
+            HStack(spacing: 2) {
                 Text(entry.lowHeightText)
                     .font(.system(size: 8, weight: .semibold, design: .rounded))
-            } maximumValueLabel: {
+
+                Gauge(value: entry.levelFraction, in: 0...1) {
+                    EmptyView()
+                }
+                .gaugeStyle(.accessoryLinearCapacity)
+                .tint(accentColor)
+
                 Text(entry.highHeightText)
                     .font(.system(size: 8, weight: .semibold, design: .rounded))
             }
-            .gaugeStyle(.accessoryLinearCapacity)
-            .tint(accentColor)
         }
     }
 }
@@ -949,4 +950,51 @@ struct TideNextEventComplication: Widget {
         .contentMarginsDisabled()
         .supportedFamilies([.accessoryRectangular])
     }
+}
+
+// MARK: - Previews
+
+private var previewTideEntry: TideEntry {
+    TideDataBuilder(
+        station: defaultStation,
+        units: .US,
+        usageProfile: TideUsageProfile()
+    )
+    .placeholderEntry()
+}
+
+#Preview(as: .accessoryCorner) {
+    WatchTideComplication()
+} timeline: {
+    previewTideEntry
+}
+
+#Preview(as: .accessoryCircular) {
+    WatchTideComplication()
+} timeline: {
+    previewTideEntry
+}
+
+#Preview(as: .accessoryRectangular) {
+    WatchTideComplication()
+} timeline: {
+    previewTideEntry
+}
+
+#Preview(as: .accessoryRectangular) {
+    TideChartComplication()
+} timeline: {
+    previewTideEntry
+}
+
+#Preview(as: .accessoryRectangular) {
+    TideNextEventComplication()
+} timeline: {
+    previewTideEntry
+}
+
+#Preview(as: .accessoryInline) {
+    WatchTideComplication()
+} timeline: {
+    previewTideEntry
 }
