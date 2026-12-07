@@ -768,51 +768,26 @@ struct WatchTideComplicationEntryView: View {
     }
 
     private var cornerContent: some View {
-        GeometryReader { proxy in
-            let diameter = min(proxy.size.width, proxy.size.height)
-            let lineWidth = max(2.5, diameter * 0.12)
+        HStack(alignment: .firstTextBaseline, spacing: 1) {
+            Text(entry.heightValueText)
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .foregroundStyle(accentColor)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
 
-            ZStack {
-                Circle()
-                    .stroke(accentColor.opacity(0.22), lineWidth: lineWidth)
+            Text(entry.unitShortText)
+                .font(.system(size: 7, weight: .semibold, design: .rounded))
 
-                Circle()
-                    .trim(from: 0, to: entry.levelFraction)
-                    .stroke(
-                        accentColor,
-                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-
-                HStack(alignment: .firstTextBaseline, spacing: 1) {
-                    Text(entry.heightValueText)
-                        .font(
-                            .system(
-                                size: max(9, diameter * 0.30),
-                                weight: .bold,
-                                design: .rounded
-                            )
-                        )
-                        .foregroundStyle(accentColor)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                    Text(entry.unitShortText)
-                        .font(
-                            .system(
-                                size: max(6, diameter * 0.13),
-                                weight: .semibold,
-                                design: .rounded
-                            )
-                        )
-                    Text(entry.arrowSymbol)
-                        .font(.system(size: max(7, diameter * 0.15), weight: .bold))
-                        .foregroundStyle(accentColor)
-                }
-                .frame(width: diameter * 0.76)
+            Text(entry.arrowSymbol)
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(accentColor)
+        }
+        .widgetLabel {
+            Gauge(value: entry.levelFraction, in: 0...1) {
+                EmptyView()
             }
-            .padding(lineWidth / 2)
-            .frame(width: diameter, height: diameter)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .gaugeStyle(.accessoryLinearCapacity)
+            .tint(accentColor)
         }
     }
 }
