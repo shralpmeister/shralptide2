@@ -271,19 +271,28 @@ private struct TideDataBuilder {
 
     func makeEntries(from tide: SDTide) -> [TideEntry] {
         let short = shortName(for: station)
-        let entries = (tide.allIntervals ?? []).map { interval -> TideEntry in
+        let now = Date()
+        let start = now.addingTimeInterval(-15 * 60)
+        let horizon = now.addingTimeInterval(12 * 60 * 60)
+
+        var entries: [TideEntry] = []
+        var nextDate = start
+        for interval in (tide.allIntervals ?? []) where interval.time >= nextDate && interval.time <= horizon {
             let intervalDate = interval.time.intervalStartDate()
-            return TideEntry(
-                date: intervalDate,
-                units: units,
-                height: interval.height,
-                direction: tide.tideDirection(forTime: interval.time.timeInMinutesSinceMidnight()),
-                nextEvent: try? tide.nextTide(from: interval.time),
-                stationName: short,
-                fullStationName: station,
-                tide: tide,
-                usageProfile: usageProfile
+            entries.append(
+                TideEntry(
+                    date: intervalDate,
+                    units: units,
+                    height: interval.height,
+                    direction: tide.tideDirection(forTime: interval.time.timeInMinutesSinceMidnight()),
+                    nextEvent: try? tide.nextTide(from: interval.time),
+                    stationName: short,
+                    fullStationName: station,
+                    tide: tide,
+                    usageProfile: usageProfile
+                )
             )
+            nextDate = interval.time.addingTimeInterval(60 * 60)
         }
         return entries.isEmpty ? [placeholderEntry()] : entries
     }
@@ -357,7 +366,9 @@ struct Provider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TideEntry>) -> Void) {
         let entries = builder.makeEntries()
-        completion(Timeline(entries: entries, policy: .after(Date.now.endOfDay())))
+        let refresh = entries.last?.date.addingTimeInterval(60 * 60)
+            ?? Date.now.addingTimeInterval(60 * 60)
+        completion(Timeline(entries: entries, policy: .after(refresh)))
     }
 
     /// watchOS 11+ proactive Smart Stack relevance. On watchOS 10 the
@@ -1015,4 +1026,18 @@ private var previewTideEntry: TideEntry {
     WatchTideComplication()
 } timeline: {
     previewTideEntry
+}
+
+#Preview("Corner - late timeline", as: .accessoryCorner) {
+    WatchTideComplication()
+} timeline: {
+    for entry in TideDataBuilder(
+        station: defaultStation,
+        units: .US,
+        usageProfile: TideUsageProfile()
+    )
+    .makeEntries()
+    .suffix(6) {
+        entry
+    }
 }
