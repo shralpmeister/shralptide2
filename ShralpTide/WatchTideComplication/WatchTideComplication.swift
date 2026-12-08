@@ -272,7 +272,8 @@ private struct TideDataBuilder {
     func makeEntries(from tide: SDTide) -> [TideEntry] {
         let short = shortName(for: station)
         let now = Date()
-        let start = now.addingTimeInterval(-15 * 60)
+        let step: TimeInterval = 15 * 60
+        let start = now.addingTimeInterval(-step)
         let horizon = now.addingTimeInterval(12 * 60 * 60)
 
         var entries: [TideEntry] = []
@@ -292,7 +293,7 @@ private struct TideDataBuilder {
                     usageProfile: usageProfile
                 )
             )
-            nextDate = interval.time.addingTimeInterval(60 * 60)
+            nextDate = interval.time.addingTimeInterval(step)
         }
         return entries.isEmpty ? [placeholderEntry()] : entries
     }
@@ -366,8 +367,8 @@ struct Provider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TideEntry>) -> Void) {
         let entries = builder.makeEntries()
-        let refresh = entries.last?.date.addingTimeInterval(60 * 60)
-            ?? Date.now.addingTimeInterval(60 * 60)
+        let refresh = entries.last?.date.addingTimeInterval(15 * 60)
+            ?? Date.now.addingTimeInterval(15 * 60)
         completion(Timeline(entries: entries, policy: .after(refresh)))
     }
 

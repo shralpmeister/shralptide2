@@ -31,8 +31,8 @@ struct TideGlanceSnapshot: Codable {
         stationName: String?,
         units: SDTideUnitsPref,
         now: Date = Date(),
-        futureEntryCount: Int = 12,
-        step: TimeInterval = 30 * 60
+        futureEntryCount: Int = 96,
+        step: TimeInterval = 15 * 60
     ) -> TideGlanceSnapshot {
         let low = tide.lowestTide.floatValue
         let high = tide.highestTide.floatValue
