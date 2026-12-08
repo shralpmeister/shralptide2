@@ -676,6 +676,7 @@ struct WatchTideComplicationEntryView: View {
 
     private var circular: some View {
         TideCircularGauge(entry: entry)
+            .modifier(WatchAccessoryBackground())
     }
 
     private var rectangular: some View {
@@ -880,6 +881,24 @@ struct TideNextEventEntryView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .modifier(SmartStackBackground())
+    }
+}
+
+/// Accessory background for the circular complication. Adopting
+/// containerBackground avoids the watchOS 10 background warning.
+private struct WatchAccessoryBackground: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(watchOS 10.0, *) {
+            content.containerBackground(for: .widget) {
+                AccessoryWidgetBackground()
+            }
+        } else {
+            ZStack {
+                AccessoryWidgetBackground()
+                content
+            }
+        }
     }
 }
 
