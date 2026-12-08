@@ -779,36 +779,35 @@ struct WatchTideComplicationEntryView: View {
     }
 
     private var cornerContent: some View {
-        (
-            Text(entry.heightValueText)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundStyle(accentColor)
-            + Text(entry.unitShortText)
-                .font(.system(size: 7, weight: .semibold, design: .rounded))
-                .foregroundStyle(accentColor)
-            + Text(entry.arrowSymbol)
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(accentColor)
-        )
-        .widgetAccentable()
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-        .widgetCurvesContent()
-        .widgetLabel {
-                Gauge(value: entry.levelFraction, in: 0...1) {
-                    EmptyView()
-                } currentValueLabel: {
-                    EmptyView()
-                } minimumValueLabel: {
-                    Text(entry.lowHeightText)
-                        .font(.system(size: 8, weight: .semibold, design: .rounded))
-                } maximumValueLabel: {
-                    Text(entry.highHeightText)
-                        .font(.system(size: 8, weight: .semibold, design: .rounded))
-                }
-                .gaugeStyle(.accessoryLinearCapacity)
-                .tint(accentColor)
+        VStack(spacing: -1) {
+            HStack(alignment: .firstTextBaseline, spacing: 1) {
+                Text(entry.heightValueText)
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(accentColor)
+
+                Text(entry.unitShortText)
+                    .font(.system(size: 7, weight: .semibold, design: .rounded))
+
+                Text(entry.arrowSymbol)
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(accentColor)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+
+            Text("\(entry.lowHeightText)–\(entry.highHeightText)")
+                .font(.system(size: 7, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
+        .widgetLabel {
+            Gauge(value: entry.levelFraction, in: 0...1) {
+                EmptyView()
+            }
+            .gaugeStyle(.accessoryLinearCapacity)
+            .tint(accentColor)
+        }
     }
 }
 
