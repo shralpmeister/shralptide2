@@ -265,19 +265,28 @@ private struct TideDataBuilder {
     let units: SDTideUnitsPref
     let usageProfile: TideUsageProfile
 
-    func makeEntries() -> [TideEntry] {
-        makeEntries(from: makeTide())
+    func makeEntries(for family: WidgetFamily) -> [TideEntry] {
+        makeEntries(from: makeTide(), denseUntil: denseEnd(for: family))
     }
 
-    func makeEntries(from tide: SDTide) -> [TideEntry] {
+    /// The corner view is much more expensive to draw than the circle or the
+    /// rectangle, so it only gets quarter-hourly entries for the next few
+    /// hours and then hourly ones. The other families stay quarter-hourly
+    /// across the whole horizon.
+    private func denseEnd(for family: WidgetFamily) -> Date {
+        let now = Date()
+        return family == .accessoryCorner
+            ? now.addingTimeInterval(4 * 60 * 60)
+            : now.addingTimeInterval(12 * 60 * 60)
+    }
+
+    func makeEntries(from tide: SDTide, denseUntil: Date) -> [TideEntry] {
         let short = shortName(for: station)
         let now = Date()
-        let step: TimeInterval = 15 * 60
-        let start = now.addingTimeInterval(-step)
         let horizon = now.addingTimeInterval(12 * 60 * 60)
 
         var entries: [TideEntry] = []
-        var nextDate = start
+        var nextDate = now.addingTimeInterval(-15 * 60)
         for interval in (tide.allIntervals ?? []) where interval.time >= nextDate && interval.time <= horizon {
             let intervalDate = interval.time.intervalStartDate()
             entries.append(
@@ -293,6 +302,7 @@ private struct TideDataBuilder {
                     usageProfile: usageProfile
                 )
             )
+            let step: TimeInterval = interval.time < denseUntil ? 15 * 60 : 60 * 60
             nextDate = interval.time.addingTimeInterval(step)
         }
         return entries.isEmpty ? [placeholderEntry()] : entries
@@ -362,11 +372,11 @@ struct Provider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TideEntry) -> Void) {
-        completion(builder.makeEntries().first ?? builder.placeholderEntry())
+        completion(builder.makeEntries(for: context.family).first ?? builder.placeholderEntry())
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TideEntry>) -> Void) {
-        let entries = builder.makeEntries()
+        let entries = builder.makeEntries(for: context.family)
         let refresh = entries.last?.date.addingTimeInterval(15 * 60)
             ?? Date.now.addingTimeInterval(15 * 60)
         completion(Timeline(entries: entries, policy: .after(refresh)))
@@ -1040,7 +1050,7 @@ private var previewTideEntry: TideEntry {
         units: .US,
         usageProfile: TideUsageProfile()
     )
-    .makeEntries()
+    .makeEntries(for: .accessoryCorner)
     .suffix(6) {
         entry
     }
