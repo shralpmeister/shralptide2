@@ -588,51 +588,53 @@ private struct TideGraph: View {
     }
 }
 
-/// Circular tide gauge: a ring filled to the current level, with the reading
-/// in the middle. Much more legible than squeezing the day chart into a circle.
+/// Circular tide gauge: the same semicircular accessory gauge used by the Lock
+/// Screen widget, with the direction above the current height in the middle.
+/// The cycle's low and high don't fit in a watch-face circle, so the arc alone
+/// communicates where the tide sits between them.
 private struct TideCircularGauge: View {
     let entry: TideEntry
 
     @Environment(\.widgetRenderingMode) private var renderingMode
 
-    private var isFullColor: Bool { renderingMode == .fullColor }
-
-    private var fraction: CGFloat {
-        entry.levelFraction
+    private var accentColor: Color {
+        renderingMode == .fullColor
+            ? Color(red: 0, green: 1, blue: 1)
+            : .primary
     }
 
     var body: some View {
         GeometryReader { proxy in
             let diameter = min(proxy.size.width, proxy.size.height)
-            let lineWidth = max(4, diameter * 0.10)
 
-            ZStack {
-                Circle()
-                    .stroke(
-                        (isFullColor ? Color.white : Color.primary).opacity(0.22),
-                        lineWidth: lineWidth
-                    )
-
-                Circle()
-                    .trim(from: 0, to: fraction)
-                    .stroke(
-                        isFullColor ? Color(red: 0, green: 1, blue: 1) : Color.primary,
-                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-
-                VStack(spacing: -1) {
-                    Text(entry.heightText)
-                        .font(.system(size: diameter * 0.30, weight: .bold, design: .rounded))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.4)
+            Gauge(value: entry.levelFraction, in: 0...1) {
+                EmptyView()
+            } currentValueLabel: {
+                VStack(spacing: -2) {
                     Text(entry.arrowSymbol)
-                        .font(.system(size: diameter * 0.17, weight: .bold))
-                        .foregroundStyle(isFullColor ? Color(red: 0, green: 1, blue: 1) : Color.primary)
+                        .font(
+                            .system(
+                                size: max(8, diameter * 0.18),
+                                weight: .bold
+                            )
+                        )
+                        .foregroundStyle(accentColor)
+                    Text(entry.heightText)
+                        .font(
+                            .system(
+                                size: max(8, diameter * 0.24),
+                                weight: .bold,
+                                design: .rounded
+                            )
+                        )
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
             }
-            .padding(lineWidth / 2)
+            .gaugeStyle(.accessoryCircular)
+            .tint(accentColor)
             .frame(width: diameter, height: diameter)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
