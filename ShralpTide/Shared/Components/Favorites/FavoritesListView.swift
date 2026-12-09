@@ -41,12 +41,6 @@ struct FavoritesListView: View {
                     }
                 }
 
-                Section("Siri") {
-                    ForEach(SiriShortcutDefinition.all, id: \.title) { definition in
-                        SiriShortcutRow(definition: definition)
-                    }
-                }
-
                 Section("Add Station") {
                     Button {
                         activeSheet = .map
@@ -58,6 +52,12 @@ struct FavoritesListView: View {
                         activeSheet = .list
                     } label: {
                         AddStationLabel(title: "Browse Regions", systemImage: "globe")
+                    }
+                }
+
+                Section("Siri") {
+                    ForEach(SiriShortcutDefinition.all, id: \.title) { definition in
+                        SiriShortcutRow(definition: definition)
                     }
                 }
             }
