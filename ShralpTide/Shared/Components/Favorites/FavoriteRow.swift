@@ -22,18 +22,36 @@ struct FavoriteRow: View {
         _isShowingFavorites = isShowingFavorites
     }
 
+    private var isSelected: Bool {
+        guard appState.tides.indices.contains(appState.locationPage) else { return false }
+        return appState.tides[appState.locationPage].stationName == tide.stationName
+    }
+
     var body: some View {
-        ZStack(alignment: .leading) {
-            Color(.black).opacity(0.01)
-            VStack(alignment: .leading) {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(tide.shortLocationName)
-                    .font(.title2)
-                    .minimumScaleFactor(0.2)
+                    .font(.body)
+
                 Text(tide.currentTideString)
-                    .font(.title)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+
+            Spacer(minLength: 8)
+
+            if isSelected {
+                Image(systemName: "checkmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.tint)
+                    .accessibilityLabel("Selected station")
             }
         }
-        .foregroundColor(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .onTapGesture {
             if config.settings.legacyMode {
                 interactor.setSelectedLegacyLocation(name: tide.stationName)
