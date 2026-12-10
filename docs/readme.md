@@ -10,4 +10,23 @@ You might like ShralpTide if you are a frequent beachgoer, surfer, or fisherman
 - Apple Watch app and watch face complications included
 - No registration, no servers, no logins, no advertising
 
-<a href="https://itunes.apple.com/us/app/shralp-tide-2/id504080766?mt=8" style="display:inline-block;overflow:hidden;background:url(https://linkmaker.itunes.apple.com/en-us/badge-lrg.svg?releaseDate=2012-02-24&kind=iossoftware&bubble=ios_apps) no-repeat;width:135px;height:40px;"></a>
+[Download on the App Store](https://apps.apple.com/us/app/shralp-tide-2/id504080766?mt=8)
+
+## What's new in 4.2
+
+- **Ask Siri** for the current tide or the next high or low tide.
+- **Lock Screen widgets** in circular, rectangular, and inline styles, with a
+  water-level gauge that keeps itself current in the background.
+- **Watch complications** rebuilt for the new widget system as Tide Now, Tide
+  Chart, and Tide Next Event, including a curved corner gauge.
+- A **nearby station picker** on first launch and a refreshed favorites sheet.
+- Version and build numbers now appear in the app's Settings screen.
+
+Read the [What's New](whats-new.md) page for the details, including how to
+restore a watch complication that looks blank after the update.
+
+## Help and privacy
+
+ShralpTide is a self-contained app: no account, no server, and no analytics.
+See the [privacy policy](privacy.md) and the [support page](support.md) for
+more.
