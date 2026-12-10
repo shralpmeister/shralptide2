@@ -12,6 +12,12 @@ struct ContentView: View {
     @ObservedObject
     var extDelegate = ExtensionDelegate.shared
 
+    @AppStorage(
+        "hasSeenWatchComplicationUpdate",
+        store: UserDefaults(suiteName: "group.com.shralpsoftware.shared.config")
+    )
+    private var hasSeenWatchComplicationUpdate = false
+
     /// Follow the units of the tide data actually on screen, so a settings
     /// change never pairs old heights with a new unit symbol.
     private var displayUnits: SDTideUnitsPref {
@@ -28,6 +34,26 @@ struct ContentView: View {
         } else {
             NavigationStack {
                 List {
+                    if !hasSeenWatchComplicationUpdate {
+                        Section {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Complications changed")
+                                    .font(.headline)
+                                Text(
+                                    "If a ShralpTide complication looks blank, remove it "
+                                        + "from the watch face and add it again."
+                                )
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                            }
+                            .padding(.vertical, 2)
+
+                            Button("Got It") {
+                                hasSeenWatchComplicationUpdate = true
+                            }
+                        }
+                    }
+
                     NavigationLink(extDelegate.tides?.shortLocationName ?? "No station selected", destination: StationSelectionView())
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)

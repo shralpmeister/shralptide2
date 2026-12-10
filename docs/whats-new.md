@@ -40,9 +40,13 @@ opens or when the selected station or units change.
 
 ## Watch
 
-- **Watch face:** customize the face and choose a ShralpTide complication.
-- **Smart Stack:** open the stack, tap **Edit**, then add **Tide**.
+- **Watch face:** customize the face and choose **Tide Now**, **Tide
+  Chart**, or **Tide Next Event**.
+- **Smart Stack:** open the stack, tap **Edit**, then add **Tide Now**.
 - The watch widget follows the station selected in the watch app.
+- Older ShralpTide complications do not update on their own. If one looks
+  blank, remove it from the watch face and add it again; the watch app also
+  shows this tip once after updating.
 
 ## Smaller improvements
 

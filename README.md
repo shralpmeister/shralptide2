@@ -105,9 +105,11 @@ for just about every watch face and complication style. It's just a matter
 of selecting the one that best suits your preferences.
 
 On watchOS 10 or later, the tide widget can also be added to the Smart Stack.
-Open the Smart Stack, scroll to the bottom, choose Edit, then add Tide. The
+Open the Smart Stack, scroll to the bottom, choose Edit, then add Tide Now. The
 widget follows the station selected in the watch app and asks the system to
-raise it around high and low tide and at times you typically check.
+raise it around high and low tide and at times you typically check. If an older
+ShralpTide complication on a watch face looks blank, remove it and add it
+again; the watch app shows this tip once after updating.
 
 
 Installing from source code

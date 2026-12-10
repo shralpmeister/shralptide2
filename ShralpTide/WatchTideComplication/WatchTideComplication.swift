@@ -960,8 +960,8 @@ struct WatchTideComplication: Widget {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             WatchTideComplicationEntryView(entry: entry)
         }
-        .configurationDisplayName("Tide")
-        .description("Current tide height and the next tide event.")
+        .configurationDisplayName("Tide Now")
+        .description("The current tide height and the next tide event on your watch face.")
         .contentMarginsDisabled()
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner])
     }

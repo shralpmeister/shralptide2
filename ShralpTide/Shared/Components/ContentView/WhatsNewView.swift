@@ -48,8 +48,13 @@ struct WhatsNewView: View {
                 Section(header: Text("On Apple Watch")) {
                     Text(
                         "Add a ShralpTide complication to your watch face, or add "
-                            + "Tide to the Smart Stack. The watch widget follows the "
+                            + "Tide Now to the Smart Stack. The watch widget follows the "
                             + "station selected in the watch app."
+                    )
+                    Text(
+                        "Complications were rebuilt for the new widget system. If an "
+                            + "old ShralpTide complication looks blank, remove it from "
+                            + "the watch face and add it again."
                     )
                 }
             }
