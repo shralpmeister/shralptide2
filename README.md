@@ -9,8 +9,7 @@ Introduction
 
 ShralpTide2 provides a reduced feature set of the excellent Unix
 command line tide tool, XTide, in a format accessible to the casual
-beach goer on the Apple mobile devices including iPhone, iPad and
-Apple Watch..
+beachgoer on Apple mobile devices including iPhone, iPad, and Apple Watch.
 
 What's new
 ----------
@@ -22,14 +21,11 @@ refreshed station and favorites experience.
 Hardware and operating system requirements
 ------------------------------------------
 
-ShralpTide2 can be run only on an Apple iOS or Apple Watch devices or simulators. 
-An iPhone simulator requires an Intel-based Mac running Mac OS X 10.5
-or newer.  It can be obtained free of charge from Apple as part of the 
-iPhone SDK at http://developer.apple.com/iphone. Registration is required.
+ShralpTide2 runs on iPhone, iPad, and Apple Watch. It requires iOS 17 or
+later and watchOS 10 or later.
 
-ShralpTide2 can be installed using the iTunes App Store or by using Apple's
-iPhone SDK. Using the SDK it is possible to install it on the iPhone 
-simulator or on an iPhone provisioned with a Development key.
+ShralpTide2 can be installed from the App Store or built from source with a
+current version of Xcode, which includes the iOS and watchOS simulators.
 
 Usage
 -----
@@ -38,7 +34,7 @@ Launching ShralpTide2 will bring up a utility style interface with the current
 tide level for the selected location displayed at the top and each tide event
 for the day displayed at the bottom.
 
-Scroll horizontally in the bottom half of the scrren to show tide events for 
+Scroll horizontally in the bottom half of the screen to show tide events for
 the next few days. Dots at the bottom of the screen show
 the number of pages -- the highlighted dot showing the position of the
 current page.
@@ -109,40 +105,38 @@ ShralpTide complication on a watch face looks blank, remove it and add it
 again; the watch app shows this tip once after updating.
 
 
-Installing from source code
----------------------------
+Building from source
+--------------------
 
-To build ShralpTide from source an Intel based machine running Mac OS X 10.5
-and the iPhone SDK is required. The iPhone SDK is available as a free download
-from Apple's developer web site, http://developer.apple.com/iphone. The SDK
-alone will be enough to build and deploy to an iPhone simulator. Additional
-steps are needed to deploy on the iPhone itself. See Apple's website and do
-some searching on the internet for available deployment options.
+ShralpTide builds with Xcode on macOS and has no external package
+dependencies. The workspace includes the app project and the
+`ShralpTideFramework` project that provides the tide engine.
 
-Download the source code from Github at 
-http://github.com/shralpmeister/shralptide2.
+1. Clone the repository:
 
-The source is available in both zip and tar.gz formats or you can clone the
-git repository with the following command:
+       git clone https://github.com/shralpmeister/shralptide2.git
 
-    git clone git://github.com/shralpmeister/shralptide2.git
+2. Open `ShralpTide.xcworkspace` in Xcode.
+3. Select the **ShralpTide2** scheme and an iOS simulator or a connected
+   iPhone, then press Run.
+4. To run on a device, choose your development team under
+   **Signing & Capabilities** for the app, the watch app, and each extension,
+   and change the bundle identifiers if they conflict with the App Store copy.
+5. The watch app and widget extensions are embedded in the iPhone app, so
+   installing on the iPhone also installs them on a paired Apple Watch.
 
-To build and run the project open the project, ShralpTide2.xcodeproj, in XCode.
+The `TideUnitsTests` scheme runs the unit tests on an iOS simulator.
 
-Select the "Debug - Simulator" build configuration. Click the build and run 
-icon in the menu bar. The build will take a little while to finish. When
-finished it will launch the Simulator, install ShralpTide, and run it.
+The app targets iOS 17 and later, and the watch app targets watchOS 10 and
+later.
 
-Repeat the same steps but with "Debug - Device" to install it on your 
-development iPhone.
-
-Acknowlegements
----------------
+Acknowledgements
+----------------
 
 Thanks to Dave Flater of XTide fame for providing excellent free software
 and writing awesome FAQs.
 
-Thanks to all the XTide contributers.
+Thanks to all the XTide contributors.
 
 Thanks to my wife Larissa and my children Alexander and Dasha.
 
