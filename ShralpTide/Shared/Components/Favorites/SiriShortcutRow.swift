@@ -138,7 +138,15 @@ private struct AddToSiriView: UIViewControllerRepresentable {
         intent.suggestedInvocationPhrase = definition.phrase
 
         guard let shortcut = INShortcut(intent: intent) else {
-            return UIViewController()
+            // A parameterized intent without the values it needs can't be
+            // turned into a shortcut. Show a short explanation instead of
+            // presenting an empty sheet.
+            return UIHostingController(
+                rootView: Text("This shortcut isn’t available right now.")
+                    .font(.body)
+                    .multilineTextAlignment(.center)
+                    .padding()
+            )
         }
 
         let controller = INUIAddVoiceShortcutViewController(shortcut: shortcut)

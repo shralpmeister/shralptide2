@@ -370,8 +370,6 @@
 			<string>Get the tide for a day and time</string>
 			<key>INIntentDescriptionID</key>
 			<string>tat01d</string>
-			<key>INIntentIneligibleForSuggestions</key>
-			<true/>
 			<key>INIntentLastParameterTag</key>
 			<integer>1</integer>
 			<key>INIntentName</key>
@@ -380,6 +378,29 @@
 			<string>Get the tide for a day and time</string>
 			<key>INIntentSummaryID</key>
 			<string>tat01m</string>
+			<key>INIntentParameterCombinations</key>
+			<dict>
+				<key>dateTime</key>
+				<dict>
+					<key>INIntentParameterCombinationIsPrimary</key>
+					<true/>
+					<key>INIntentParameterCombinationSupportsBackgroundExecution</key>
+					<true/>
+					<key>INIntentParameterCombinationTitle</key>
+					<string>Tide for ${dateTime}</string>
+					<key>INIntentParameterCombinationTitleID</key>
+					<string>tat01c</string>
+				</dict>
+				<key></key>
+				<dict>
+					<key>INIntentParameterCombinationSupportsBackgroundExecution</key>
+					<true/>
+					<key>INIntentParameterCombinationTitle</key>
+					<string>Tide for a day and time</string>
+					<key>INIntentParameterCombinationTitleID</key>
+					<string>tat01e</string>
+				</dict>
+			</dict>
 			<key>INIntentParameters</key>
 			<array>
 				<dict>
@@ -393,6 +414,8 @@
 					<integer>1</integer>
 					<key>INIntentParameterName</key>
 					<string>dateTime</string>
+					<key>INIntentParameterOptional</key>
+					<true/>
 					<key>INIntentParameterPromptDialogs</key>
 					<array>
 						<dict>
