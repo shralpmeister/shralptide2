@@ -787,19 +787,11 @@ struct WatchTideComplicationEntryView: View {
         .padding(.vertical, 6)
     }
 
-    @ViewBuilder
     private var corner: some View {
-        if #available(watchOS 10.0, *) {
-            cornerContent
-                .containerBackground(for: .widget) {
-                    AccessoryWidgetBackground()
-                }
-        } else {
-            ZStack {
+        cornerContent
+            .containerBackground(for: .widget) {
                 AccessoryWidgetBackground()
-                cornerContent
             }
-        }
     }
 
     private var cornerContent: some View {
@@ -911,17 +903,9 @@ struct TideNextEventEntryView: View {
 /// Accessory background for the circular complication. Adopting
 /// containerBackground avoids the watchOS 10 background warning.
 private struct WatchAccessoryBackground: ViewModifier {
-    @ViewBuilder
     func body(content: Content) -> some View {
-        if #available(watchOS 10.0, *) {
-            content.containerBackground(for: .widget) {
-                AccessoryWidgetBackground()
-            }
-        } else {
-            ZStack {
-                AccessoryWidgetBackground()
-                content
-            }
+        content.containerBackground(for: .widget) {
+            AccessoryWidgetBackground()
         }
     }
 }
@@ -929,21 +913,16 @@ private struct WatchAccessoryBackground: ViewModifier {
 /// The system uses this background only in the Smart Stack, not on a watch
 /// face. It keeps the graph legible against the stack's glass material.
 private struct SmartStackBackground: ViewModifier {
-    @ViewBuilder
     func body(content: Content) -> some View {
-        if #available(watchOS 10.0, *) {
-            content.containerBackground(for: .widget) {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.02, green: 0.16, blue: 0.28),
-                        Color.black,
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
-        } else {
-            content
+        content.containerBackground(for: .widget) {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.02, green: 0.16, blue: 0.28),
+                    Color.black,
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
         }
     }
 }

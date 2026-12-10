@@ -102,7 +102,7 @@ final class TideGlanceSnapshotTests: XCTestCase {
         let tides = SDTideFactory.tides(
             forStationName: station,
             withInterval: 900,
-            forDays: 1,
+            forDays: 2,
             withUnits: units,
             from: start
         )
@@ -124,6 +124,24 @@ final class TideGlanceSnapshotTests: XCTestCase {
         XCTAssertFalse(snapshot.entries.isEmpty)
         XCTAssertTrue(snapshot.entries.allSatisfy { (0...1).contains($0.tideFraction) })
         XCTAssertTrue(snapshot.entries.dropFirst().allSatisfy { $0.date > now })
+    }
+
+    func testSnapshotCoversADayAtQuarterHourSteps() throws {
+        let midnight = Calendar.current.startOfDay(for: Date())
+        let snapshot = try makeSnapshot(now: midnight)
+
+        XCTAssertEqual(snapshot.entries.count, 97)
+
+        let dates = snapshot.entries.map(\.date)
+        let first = try XCTUnwrap(dates.first)
+        let last = try XCTUnwrap(dates.last)
+
+        XCTAssertEqual(first, midnight)
+        XCTAssertEqual(last.timeIntervalSince(first), 24 * 60 * 60, accuracy: 60)
+
+        for (earlier, later) in zip(dates, dates.dropFirst()) {
+            XCTAssertEqual(later.timeIntervalSince(earlier), 15 * 60, accuracy: 1)
+        }
     }
 
     func testTideFractionUsesCurrentCycleLowAndHigh() throws {

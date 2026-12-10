@@ -71,6 +71,11 @@
 		DC26BB0424BB807B00453A5F /* Tests_iOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC26BB0324BB807B00453A5F /* Tests_iOS.swift */; };
 		DC26BB0F24BB807B00453A5F /* Tests_macOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC26BB0E24BB807B00453A5F /* Tests_macOS.swift */; };
 		DC26BB1124BB807B00453A5F /* ShralpTideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC26BAE824BB807900453A5F /* ShralpTideApp.swift */; };
+		DCAA2040A1B2C3D4E5F60011 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DCAA2040A1B2C3D4E5F60010 /* PrivacyInfo.xcprivacy */; };
+		DCAA2040A1B2C3D4E5F60012 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DCAA2040A1B2C3D4E5F60010 /* PrivacyInfo.xcprivacy */; };
+		DCAA2040A1B2C3D4E5F60013 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DCAA2040A1B2C3D4E5F60010 /* PrivacyInfo.xcprivacy */; };
+		DCAA2040A1B2C3D4E5F60014 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DCAA2040A1B2C3D4E5F60010 /* PrivacyInfo.xcprivacy */; };
+		DCAA2040A1B2C3D4E5F60015 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DCAA2040A1B2C3D4E5F60010 /* PrivacyInfo.xcprivacy */; };
 		DCAA2036A1B2C3D4E5F60002 /* TideGlanceRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCAA2036A1B2C3D4E5F60001 /* TideGlanceRefresh.swift */; };
 		DC26BB1324BB807B00453A5F /* PhoneContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC26BAE924BB807900453A5F /* PhoneContentView.swift */; };
 		DC26BB1524BB807B00453A5F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC26BAEA24BB807B00453A5F /* Assets.xcassets */; };
@@ -358,6 +363,7 @@
 		DC25E6FA26373D0E00D214D0 /* WatchSessionManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchSessionManager.swift; sourceTree = "<group>"; };
 		DC25E70626373D7D00D214D0 /* ConfigHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConfigHelper.swift; sourceTree = "<group>"; };
 		DC26BAE824BB807900453A5F /* ShralpTideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShralpTideApp.swift; sourceTree = "<group>"; };
+		DCAA2040A1B2C3D4E5F60010 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		DCAA2036A1B2C3D4E5F60001 /* TideGlanceRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TideGlanceRefresh.swift; sourceTree = "<group>"; };
 		DCF0E0000000000000000002 /* TideIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TideIntent.swift; sourceTree = "<group>"; };
 		DCF0E0000000000000000007 /* TideReportProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TideReportProvider.swift; sourceTree = "<group>"; };
@@ -718,6 +724,7 @@
 				DC0DE7BD2593B05100FD75A0 /* Interactors */,
 				DC3B36B7263BB87800DA83E1 /* Extensions */,
 				DC0DE5A0258D580E00FD75A0 /* Settings.bundle */,
+				DCAA2040A1B2C3D4E5F60010 /* PrivacyInfo.xcprivacy */,
 				DC26BAEA24BB807B00453A5F /* Assets.xcassets */,
 			);
 			path = Shared;
@@ -1109,6 +1116,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DCAA2040A1B2C3D4E5F60011 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1116,6 +1124,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DCAA2040A1B2C3D4E5F60012 /* PrivacyInfo.xcprivacy in Resources */,
 				DC25E6C22636870900D214D0 /* Assets.xcassets in Resources */,
 				DC25E6DD2636870900D214D0 /* Preview Assets.xcassets in Resources */,
 				DC25E6DA2636870900D214D0 /* Assets.xcassets in Resources */,
@@ -1126,6 +1135,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DCAA2040A1B2C3D4E5F60013 /* PrivacyInfo.xcprivacy in Resources */,
 				DC0DE7DF2593B3C200FD75A0 /* noaa-data.sqlite in Resources */,
 				DC0DE7E32593B3C300FD75A0 /* noaa-data.sqlite-wal in Resources */,
 				DC0DE7E72593B3C300FD75A0 /* noaa-data.sqlite-shm in Resources */,
@@ -1155,6 +1165,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DCAA2040A1B2C3D4E5F60014 /* PrivacyInfo.xcprivacy in Resources */,
 				DCEA90192693B9EF00B8A6C7 /* noaa-data.sqlite in Resources */,
 				DCEA90152693B9EF00B8A6C7 /* legacy-data.sqlite in Resources */,
 				DCEA90182693B9EF00B8A6C7 /* legacy-data.sqlite-shm in Resources */,
@@ -1170,6 +1181,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DCAA2040A1B2C3D4E5F60015 /* PrivacyInfo.xcprivacy in Resources */,
 				DCEA901F2693B9F000B8A6C7 /* noaa-data.sqlite in Resources */,
 				DCEA901B2693B9F000B8A6C7 /* legacy-data.sqlite in Resources */,
 				DCEA901C2693B9F000B8A6C7 /* noaa-data.sqlite-wal in Resources */,
@@ -1440,7 +1452,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_ENTITLEMENTS = WatchTideComplication/WatchTideComplication.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1484,7 +1496,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_ENTITLEMENTS = WatchTideComplication/WatchTideComplication.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1527,7 +1539,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = WatchTides/WatchTides.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = WatchTides/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1553,7 +1565,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = WatchTides/WatchTides.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = WatchTides/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1712,7 +1724,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ShralpTide2/ShralpTide.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				ENABLE_PREVIEWS = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
@@ -1751,7 +1763,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ShralpTide2/ShralpTide.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1877,7 +1889,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = TideWidgetExtension/TideWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				INFOPLIST_FILE = TideWidgetExtension/Info.plist;
@@ -1906,7 +1918,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = TideWidgetExtension/TideWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = TideWidgetExtension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1933,7 +1945,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = LocationIntentsExtension/LocationIntentsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				INFOPLIST_FILE = LocationIntentsExtension/Info.plist;
@@ -1959,7 +1971,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = LocationIntentsExtension/LocationIntentsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2051;
+				CURRENT_PROJECT_VERSION = 2052;
 				DEVELOPMENT_TEAM = H29T9V7X78;
 				INFOPLIST_FILE = LocationIntentsExtension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
