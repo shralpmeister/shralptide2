@@ -84,6 +84,9 @@ time: "What's the tide tomorrow at 3 PM?", "What's the tide Friday at 6 AM?",
 or "What's the tide next Tuesday?" A day and time reads the tide at that
 moment; a day on its own lists that day's highs and lows.
 
+Siri reserves plain "what's the tide" questions for its own answer, so name
+the app: "Ask ShralpTide for the tide tomorrow at 7 AM."
+
 
 Lock Screen
 -----------

@@ -48,7 +48,7 @@ struct SiriShortcutDefinition {
 
     static let tideAtTime = SiriShortcutDefinition(
         title: "Tide at a day and time",
-        phrase: "What's the tide tomorrow at 3 PM",
+        phrase: "Ask ShralpTide for the tide tomorrow at 3 PM",
         buildIntent: { TideAtTimeIntent() },
         matches: { $0 is TideAtTimeIntent }
     )
