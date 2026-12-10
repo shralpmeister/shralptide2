@@ -16,7 +16,8 @@ What's new
 ----------
 
 See [docs/whats-new.md](docs/whats-new.md) for the latest features:
-Siri tide shortcuts, Lock Screen widgets, and watch updates.
+Siri tide shortcuts, Lock Screen widgets, watch complications, and a
+refreshed station and favorites experience.
 
 Hardware and operating system requirements
 ------------------------------------------
@@ -55,22 +56,18 @@ displayed in the header of the landscape plot screen. Daylight hours are
 plotted with a blue background and moonlit hours are plotted with a trans-
 parent white overlay.
 
-When ShralpTide2 is first launched after installation it calculates tides for
-the default tide station at La Jolla, California. To choose the location
-nearest you touch the location icon at the bottom left of the portrait mode
-display. This feature will ask the iPhone or iTouch for its location and
-query the tide stations for those closest to that location. The display will
-flip over and display those locations displayed on a map view of the region.
-
-If the device doesn't return a location the globe icon on the bottom right
-of the portrait display will allow selection from a list of all the tide
-stations in the local database organized by country and state/province. The 
-last tide station selected will be remembered as long as ShralpTide2 remains 
+When ShralpTide2 is first launched after installation the station picker
+lists the tide stations nearest you and preselects the closest one. You can
+also browse every station in the local database by country and region. To
+change the station later, tap the list icon in the bottom bar, choose a
+station, or use Add Station to pick one from the map or the region list. The
+last tide station selected will be remembered as long as ShralpTide2 remains
 installed on the device.
 
 Tap the gear in the bottom bar to open ShralpTide's Settings screen. It
 includes Siri tide shortcuts, a link to the iOS Settings app (units of
-measure, number of days, currents, and background skin), and the app version.
+measure, number of days, currents, and legacy data), and the app version and
+build.
 
 Siri
 ----

@@ -4,6 +4,7 @@ You might like ShralpTide if you are a frequent beachgoer, surfer, or fisherman
 
 - Requires no network connection
 - Works on the water or on shore
+- Finds the tide stations nearest you on first launch
 - Ask Siri for the current tide or the next high/low
 - Tide widgets for the Lock Screen
 - Apple Watch app and watch face complications included

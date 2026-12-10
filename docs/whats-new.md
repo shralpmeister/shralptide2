@@ -1,5 +1,12 @@
 # What's new
 
+## Getting started
+
+A new install opens with a nearby-station picker. ShralpTide lists the
+closest tide stations, preselects the nearest one, and falls back to browsing
+regions or La Jolla when location isn't available. Upgrades keep the station
+that is already selected.
+
 ## Ask Siri for the tide
 
 ShralpTide can answer tide questions with Siri. Each phrase is added per
@@ -49,11 +56,23 @@ so the reading stays current without opening the app.
   blank, remove it from the watch face and add it again; the watch app also
   shows this tip once after updating.
 
+## Favorites and Settings
+
+The favorites list now uses the same list style as Settings: tap a station to
+use it, swipe to remove one, and use **Add Station** to pick a station from
+the map or browse by region. Siri phrases are added from the same sheet.
+
+The in-app **Settings** screen collects Siri setup, a link to the iOS Settings
+app, and the app version and build. The version and build values can be
+selected and copied when reporting a problem.
+
 ## Smaller improvements
 
 - One-decimal tide readings now round correctly. For example, `1.15` shows
   as `1.2` instead of `1.1`.
 - The circular Lock Screen and watch gauges both use the low and high that
   bracket the current level.
-- A new in-app **Settings** screen collects Siri setup, a link to the iOS
-  Settings app, and the app version.
+- The watch corner complication keeps its low and high labels while showing
+  the current height, unit, and direction.
+- The placeholder version row was removed from the iOS Settings app, where it
+  had shown raw build tokens since the version script was retired.
