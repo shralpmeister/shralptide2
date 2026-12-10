@@ -53,17 +53,17 @@ class IntentHandler: INExtension,
 
     func resolveDateTime(
         for intent: TideAtTimeIntent,
-        with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void
+        with completion: @escaping (INDateComponentsResolutionResult) -> Void
     ) {
-        guard let range = intent.dateTime else {
+        guard let components = intent.dateTime else {
             completion(.needsValue())
             return
         }
-        completion(.success(with: range))
+        completion(.success(with: components))
     }
 
     func handle(intent: TideAtTimeIntent, completion: @escaping (TideAtTimeIntentResponse) -> Void) {
-        guard let report = tideAtTimeReport(range: intent.dateTime) else {
+        guard let report = tideAtTimeReport(intent.dateTime) else {
             let response = TideAtTimeIntentResponse(code: .failure, userActivity: nil)
             response.report = "I couldn't get the tide for that day and time."
             completion(response)
@@ -77,10 +77,9 @@ class IntentHandler: INExtension,
 
     /// A full day and time reads as the tide at that moment; a date on its own
     /// reads as that day's highs and lows.
-    private func tideAtTimeReport(range: INDateComponentsRange?) -> String? {
-        guard let range else { return nil }
+    private func tideAtTimeReport(_ components: DateComponents?) -> String? {
+        guard let components else { return nil }
 
-        guard let components = range.startDateComponents else { return nil }
         let includesTime = components.hour != nil || components.minute != nil
         guard let date = Calendar.current.date(from: components) else { return nil }
 

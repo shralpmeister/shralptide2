@@ -434,7 +434,7 @@
 					<key>INIntentParameterTag</key>
 					<integer>1</integer>
 					<key>INIntentParameterType</key>
-					<string>DateComponentsRange</string>
+					<string>DateComponents</string>
 				</dict>
 			</array>
 			<key>INIntentResponse</key>
