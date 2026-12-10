@@ -35,6 +35,7 @@
 				<string>NextHighTideIntent</string>
 				<string>NextLowTideIntent</string>
 				<string>NextTideIntent</string>
+				<string>TideAtTimeIntent</string>
 			</array>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
