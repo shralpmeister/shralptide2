@@ -16,7 +16,8 @@ What's new
 
 See [docs/whats-new.md](docs/whats-new.md) for the latest features:
 Siri tide shortcuts, Lock Screen widgets, watch complications, and a
-refreshed station and favorites experience.
+refreshed station and favorites experience. The full list is in
+[docs/release-notes.md](docs/release-notes.md).
 
 Hardware and operating system requirements
 ------------------------------------------

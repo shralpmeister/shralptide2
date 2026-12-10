@@ -23,7 +23,8 @@ You might like ShralpTide if you are a frequent beachgoer, surfer, or fisherman
 - Version and build numbers now appear in the app's Settings screen.
 
 Read the [What's New](whats-new.md) page for the details, including how to
-restore a watch complication that looks blank after the update.
+restore a watch complication that looks blank after the update. See the
+[release notes](release-notes.md) for the full 4.2.0 list.
 
 ## Help and privacy
 
