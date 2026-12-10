@@ -46,19 +46,11 @@ struct SiriShortcutDefinition {
         matches: { $0 is NextTideIntent }
     )
 
-    static let tideAtTime = SiriShortcutDefinition(
-        title: "Tide at a day and time",
-        phrase: "Ask ShralpTide for the tide tomorrow at 3 PM",
-        buildIntent: { TideAtTimeIntent() },
-        matches: { $0 is TideAtTimeIntent }
-    )
-
     static let all: [SiriShortcutDefinition] = [
         currentTide,
         nextHighTide,
         nextLowTide,
-        nextTide,
-        tideAtTime
+        nextTide
     ]
 }
 
@@ -138,15 +130,7 @@ private struct AddToSiriView: UIViewControllerRepresentable {
         intent.suggestedInvocationPhrase = definition.phrase
 
         guard let shortcut = INShortcut(intent: intent) else {
-            // A parameterized intent without the values it needs can't be
-            // turned into a shortcut. Show a short explanation instead of
-            // presenting an empty sheet.
-            return UIHostingController(
-                rootView: Text("This shortcut isn’t available right now.")
-                    .font(.body)
-                    .multilineTextAlignment(.center)
-                    .padding()
-            )
+            return UIViewController()
         }
 
         let controller = INUIAddVoiceShortcutViewController(shortcut: shortcut)

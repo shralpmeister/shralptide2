@@ -234,34 +234,6 @@ final class TideReportProviderTests: XCTestCase {
         XCTAssertGreaterThan(event.time, now)
         XCTAssertTrue(report.text.contains("next tide"))
     }
-
-    func testReportForFutureDayAndTimeUsesFutureWording() throws {
-        let now = try noon()
-        let tomorrow = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 1, to: now))
-        let at3 = try XCTUnwrap(
-            Calendar.current.date(bySettingHour: 15, minute: 0, second: 0, of: tomorrow)
-        )
-
-        let report = TideReportProvider.report(station: station, units: .US, at: at3)
-
-        XCTAssertFalse(report.unavailable)
-        XCTAssertTrue(report.text.contains("will be"), report.text)
-        XCTAssertTrue(report.text.contains("tomorrow at"), report.text)
-        XCTAssertTrue(report.text.contains("After that"), report.text)
-    }
-
-    func testDayReportListsTheDaysEvents() throws {
-        let now = try noon()
-        let tomorrow = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 1, to: now))
-
-        let summary = TideReportProvider.dayReport(
-            station: station, units: .US, date: tomorrow
-        )
-
-        XCTAssertTrue(summary.hasPrefix("Tides at La Jolla tomorrow:"), summary)
-        XCTAssertTrue(summary.contains("high"), summary)
-        XCTAssertTrue(summary.contains("low"), summary)
-    }
 }
 
 final class TideFactoryUnitsTests: XCTestCase {

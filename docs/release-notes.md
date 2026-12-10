@@ -2,17 +2,6 @@
 
 ## 4.2.0
 
-### Ask Siri for any day's tide
-
-- Ask **“What’s the tide tomorrow at 3 PM?”**, **“What’s the tide Friday at
-  6 AM?”**, or **“What’s the tide next Tuesday?”**
-- A day and time reads the tide at that moment and the next high or low.
-  A day on its own lists that day’s highs and lows.
-- The new **Tide at a day and time** shortcut joins Current tide, Next high
-  tide, Next low tide, and Next tide in Settings and the favorites sheet.
-- Siri reserves plain “what’s the tide” questions for its own answer, so name
-  the app: **“Ask ShralpTide for the tide tomorrow at 7 AM.”**
-
 ### Tide on the Lock Screen
 
 - Circular, rectangular, and inline tide widgets for the Lock Screen.

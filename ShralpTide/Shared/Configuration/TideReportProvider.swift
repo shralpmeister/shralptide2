@@ -106,17 +106,9 @@ struct TideReport {
 
         let direction = rising ? "rising" : "falling"
         let reading = "\(rounded(height)) \(unitWord)"
-        let isCurrent = abs(date.timeIntervalSinceNow) < 5 * 60
-
-        let readingSentence: String
-        if isCurrent {
-            readingSentence = "The tide at \(station) is \(reading) and \(direction)."
-        } else {
-            readingSentence = "The tide at \(station) \(whenPhrase) will be \(reading) and \(direction)."
-        }
 
         guard let nextEvent else {
-            return readingSentence
+            return "The tide at \(station) is \(reading) and \(direction)."
         }
 
         let time = DateFormatter.localizedString(
@@ -124,55 +116,9 @@ struct TideReport {
             dateStyle: .none,
             timeStyle: .short
         )
-        let nextSentence: String
-        if isCurrent {
-            nextSentence = "The next \(nextEvent.type) tide is \(rounded(nextEvent.height)) "
-                + "\(unitWord) at \(time)."
-        } else {
-            nextSentence = "After that, the next \(nextEvent.type) tide is "
-                + "\(rounded(nextEvent.height)) \(unitWord) at \(time)."
-        }
-        return readingSentence + " " + nextSentence
-    }
-
-    /// "at 3:00 PM", "tomorrow at 3:00 PM", "on Friday at 3:00 PM".
-    private var whenPhrase: String {
-        let time = DateFormatter.localizedString(
-            from: date,
-            dateStyle: .none,
-            timeStyle: .short
-        )
-
-        if Calendar.current.isDateInToday(date) {
-            return "at \(time)"
-        }
-
-        if Calendar.current.isDateInTomorrow(date) {
-            return "tomorrow at \(time)"
-        }
-
-        let calendar = Calendar.current
-        let days = calendar.dateComponents(
-            [.day],
-            from: calendar.startOfDay(for: Date()),
-            to: calendar.startOfDay(for: date)
-        ).day
-
-        if let days, days > 0, days < 7 {
-            let weekday = DateFormatter.localizedString(
-                from: date,
-                dateStyle: .full,
-                timeStyle: .none
-            )
-            return "on \(weekday) at \(time)"
-        }
-
-        let day = DateFormatter.localizedString(
-            from: date,
-            dateStyle: .medium,
-            timeStyle: .none
-        )
-        return "on \(day) at \(time)"
+        return "The tide at \(station) is \(reading) and \(direction). "
+            + "The next \(nextEvent.type) tide is \(rounded(nextEvent.height)) "
+            + "\(unitWord) at \(time)."
     }
 
     private func rounded(_ value: Float) -> String {
@@ -292,81 +238,13 @@ enum TideReportProvider {
         )
     }
 
-    /// Tide at a specific day and time, used by the "Tide at a time" shortcut.
-    static func report(
-        station: String,
-        units: SDTideUnitsPref,
-        at date: Date
-    ) -> TideReport {
-        report(station: station, units: units, now: date)
-    }
-
-    /// Every high and low on a specific day, for date-only requests such as
-    /// "what's the tide tomorrow".
-    static func dayReport(
-        station: String,
-        units: SDTideUnitsPref,
-        date: Date
-    ) -> String {
-        let short = shortName(station)
-
-        guard let tide = tide(station: station, units: units, now: date) else {
-            return "I couldn't get the tide for \(short)."
-        }
-
-        let calendar = Calendar.current
-        let events = tide.events
-            .compactMap { event -> (Date, SDTideEvent)? in
-                guard let time = event.eventTime,
-                      calendar.isDate(time, inSameDayAs: date) else { return nil }
-                return (time, event)
-            }
-            .sorted { $0.0 < $1.0 }
-
-        guard !events.isEmpty else {
-            return "I couldn't find any tide events for \(short) \(dayPhrase(date))."
-        }
-
-        let unitWord = units == .METRIC ? "meters" : "feet"
-        let readings = events.map { time, event -> String in
-            let clock = DateFormatter.localizedString(
-                from: time,
-                dateStyle: .none,
-                timeStyle: .short
-            )
-            let height = String.tideRoundedValue(value: event.eventHeight)
-            return "\(event.eventTypeDescription.lowercased()) \(height) \(unitWord) at \(clock)"
-        }
-
-        return "Tides at \(short) \(dayPhrase(date)): "
-            + readings.joined(separator: ", ") + "."
-    }
-
-    private static func dayPhrase(_ date: Date) -> String {
-        if Calendar.current.isDateInToday(date) { return "today" }
-        if Calendar.current.isDateInTomorrow(date) { return "tomorrow" }
-
-        let calendar = Calendar.current
-        let days = calendar.dateComponents(
-            [.day],
-            from: calendar.startOfDay(for: Date()),
-            to: calendar.startOfDay(for: date)
-        ).day
-
-        if let days, days > 0, days < 7 {
-            return "on "
-                + DateFormatter.localizedString(from: date, dateStyle: .full, timeStyle: .none)
-        }
-        return "on "
-            + DateFormatter.localizedString(from: date, dateStyle: .medium, timeStyle: .none)
-    }
-
     static func nextEventReport(
         kind: TideEventKind,
         station: String,
         units: SDTideUnitsPref,
         now: Date = Date()
-    ) -> TideEventReport {        guard let tide = tide(station: station, units: units, now: now) else {
+    ) -> TideEventReport {
+        guard let tide = tide(station: station, units: units, now: now) else {
             return TideEventReport(
                 station: shortName(station),
                 kind: kind,

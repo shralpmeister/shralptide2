@@ -73,19 +73,10 @@ ShralpTide can answer tide questions with Siri. The phrases are added per
 device, so you can choose the ones you want.
 
 1. Tap the gear and find the Siri section.
-2. Tap Current tide, Next high tide, Next low tide, Next tide, or Tide at a
-   day and time.
+2. Tap Current tide, Next high tide, Next low tide, or Next tide.
 3. Tap Add to Siri; the suggested phrase is pre-filled.
 4. Ask, for example, "Hey Siri, what's the tide?" or "When's the next high
    tide?"
-
-For a specific day, name the day or say "next" and a day, with or without a
-time: "What's the tide tomorrow at 3 PM?", "What's the tide Friday at 6 AM?",
-or "What's the tide next Tuesday?" A day and time reads the tide at that
-moment; a day on its own lists that day's highs and lows.
-
-Siri reserves plain "what's the tide" questions for its own answer, so name
-the app: "Ask ShralpTide for the tide tomorrow at 7 AM."
 
 
 Lock Screen
