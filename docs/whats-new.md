@@ -18,9 +18,14 @@ device, so you can choose only the ones you want.
    - **Next high tide** — “When’s the next high tide?”
    - **Next low tide** — “When’s the next low tide?”
    - **Next tide** — “When’s the next tide?”
+   - **Tide at a day and time** — “What’s the tide tomorrow at 3 PM?”
 3. Tap **Add to Siri**. The suggested phrase is filled in; change it if you
    like.
 4. Ask Siri: **“Hey Siri, what’s the tide?”**
+
+For a specific day, name the day or say “next” and a day: “What’s the tide
+Friday at 6 AM?” or “What’s the tide next Tuesday?” Without a time, Siri
+reads that day’s highs and lows.
 
 Siri uses the station selected in the app. For example:
 

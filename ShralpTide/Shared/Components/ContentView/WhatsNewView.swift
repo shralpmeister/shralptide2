@@ -34,6 +34,10 @@ struct WhatsNewView: View {
                 }
 
                 Section(header: Text("Ask Siri for the tide")) {
+                    Text(
+                        "Add the phrases you want, then ask about now or a "
+                            + "specific day and time."
+                    )
                     ForEach(SiriShortcutDefinition.all, id: \.title) { definition in
                         SiriShortcutRow(definition: definition)
                     }

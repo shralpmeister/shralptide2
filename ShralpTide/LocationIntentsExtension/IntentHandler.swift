@@ -13,7 +13,8 @@ class IntentHandler: INExtension,
     TideReportIntentHandling,
     NextHighTideIntentHandling,
     NextLowTideIntentHandling,
-    NextTideIntentHandling {
+    NextTideIntentHandling,
+    TideAtTimeIntentHandling {
 
     let appStateRepo = AppStateRepository()
     let config = ConfigHelper()
@@ -48,6 +49,46 @@ class IntentHandler: INExtension,
         let response = NextTideIntentResponse(code: .success, userActivity: nil)
         response.report = eventReport(kind: .next)
         completion(response)
+    }
+
+    func resolveDateTime(
+        for intent: TideAtTimeIntent,
+        with completion: @escaping (INDateComponentsRangeResolutionResult) -> Void
+    ) {
+        guard let range = intent.dateTime else {
+            completion(.needsValue())
+            return
+        }
+        completion(.success(with: range))
+    }
+
+    func handle(intent: TideAtTimeIntent, completion: @escaping (TideAtTimeIntentResponse) -> Void) {
+        guard let report = tideAtTimeReport(range: intent.dateTime) else {
+            let response = TideAtTimeIntentResponse(code: .failure, userActivity: nil)
+            response.report = "I couldn't get the tide for that day and time."
+            completion(response)
+            return
+        }
+
+        let response = TideAtTimeIntentResponse(code: .success, userActivity: nil)
+        response.report = report
+        completion(response)
+    }
+
+    /// A full day and time reads as the tide at that moment; a date on its own
+    /// reads as that day's highs and lows.
+    private func tideAtTimeReport(range: INDateComponentsRange?) -> String? {
+        guard let range else { return nil }
+
+        guard let components = range.startDateComponents else { return nil }
+        let includesTime = components.hour != nil || components.minute != nil
+        guard let date = Calendar.current.date(from: components) else { return nil }
+
+        let (station, units) = selectedStationAndUnits()
+        if includesTime {
+            return TideReportProvider.report(station: station, units: units, at: date).text
+        }
+        return TideReportProvider.dayReport(station: station, units: units, date: date)
     }
 
     override func handler(for intent: INIntent) -> Any {
