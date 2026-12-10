@@ -12,7 +12,11 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     private var version: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–"
+    }
+
+    private var build: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "–"
     }
 
     var body: some View {
@@ -47,7 +51,16 @@ struct SettingsView: View {
                         Text(version)
                             .foregroundStyle(.secondary)
                     }
+
+                    HStack {
+                        Text("Build")
+                        Spacer()
+                        Text(build)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
                 }
+                .textSelection(.enabled)
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
