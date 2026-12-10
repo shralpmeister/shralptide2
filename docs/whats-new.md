@@ -36,7 +36,8 @@ them. “Low” and “high” are the events that bracket the current reading, 
 the gauge stays meaningful while the tide is rising or falling.
 
 The Lock Screen widget reads a compact snapshot that the app writes when it
-opens or when the selected station or units change.
+opens, when the selected station or units change, and again in the background
+so the reading stays current without opening the app.
 
 ## Watch
 

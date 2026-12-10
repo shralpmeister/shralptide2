@@ -12,6 +12,7 @@ import WidgetKit
 @main
 struct ShralpTideApp: App {
     @Environment(\.appStateInteractor) private var appStateInteractor: AppStateInteractor
+    @Environment(\.scenePhase) private var scenePhase
 
     @StateObject private var appState = AppState()
 
@@ -29,6 +30,7 @@ struct ShralpTideApp: App {
 
     init() {
         hadExistingStore = Self.existingStoreExists()
+        TideGlanceRefresh.register()
     }
 
     private var idiom: UIUserInterfaceIdiom { UIDevice.current.userInterfaceIdiom }
@@ -56,11 +58,17 @@ struct ShralpTideApp: App {
                         appStateInteractor.updateState(appState: appState, settings: appState.config.settings)
                     }
                 }
+                .onChange(of: scenePhase) { _, phase in
+                    guard phase == .background else { return }
+                    TideGlanceRefresh.regenerateSnapshot()
+                    TideGlanceRefresh.schedule()
+                }
                 .onAppear {
                     TideUsageProfile.recordAppOpen()
                     self.watchSessionMgr.appState = appState
                     self.watchSessionMgr.startSession()
                     self.watchSessionMgr.sendUsageProfile()
+                    TideGlanceRefresh.schedule()
 
                     if !hasLaunchedBefore {
                         hasLaunchedBefore = true
