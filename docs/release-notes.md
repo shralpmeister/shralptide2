@@ -10,8 +10,6 @@
   A day on its own lists that day’s highs and lows.
 - The new **Tide at a day and time** shortcut joins Current tide, Next high
   tide, Next low tide, and Next tide in Settings and the favorites sheet.
-- If Siri searches the web instead of using the shortcut, include the app
-  name: **“Ask ShralpTide for the tide tomorrow at 7 AM.”**
 
 ### Tide on the Lock Screen
 

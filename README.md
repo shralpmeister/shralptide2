@@ -84,8 +84,6 @@ time: "What's the tide tomorrow at 3 PM?", "What's the tide Friday at 6 AM?",
 or "What's the tide next Tuesday?" A day and time reads the tide at that
 moment; a day on its own lists that day's highs and lows.
 
-If Siri searches the web instead of using the shortcut, include the app name:
-"Ask ShralpTide for the tide tomorrow at 7 AM."
 
 Lock Screen
 -----------
