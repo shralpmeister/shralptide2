@@ -27,6 +27,9 @@ For a specific day, name the day or say “next” and a day: “What’s the ti
 Friday at 6 AM?” or “What’s the tide next Tuesday?” Without a time, Siri
 reads that day’s highs and lows.
 
+If Siri searches the web instead of using the shortcut, include the app name:
+“Ask ShralpTide for the tide tomorrow at 7 AM.”
+
 Siri uses the station selected in the app. For example:
 
 > “The tide at La Jolla is 0.1 feet and rising. The next high tide is
