@@ -48,20 +48,7 @@ class WatchSessionManager: NSObject, WCSessionDelegate {
     /// Send the phone's passive usage profile to the watch. Application
     /// context is used so it survives the watch being unreachable at launch.
     func sendUsageProfile() {
-        guard let session,
-              let data = TideUsageProfile.load().encodedData
-        else {
-            return
-        }
-
-        do {
-            try session.updateApplicationContext([
-                "message_type": "usage_profile",
-                "usage_profile": data,
-            ])
-        } catch {
-            log.info("Unable to send usage profile to watch: \(error.localizedDescription)")
-        }
+        updateWatchContext()
     }
 
     func session(_: WCSession, didReceiveMessage message: [String: Any],
@@ -77,12 +64,38 @@ class WatchSessionManager: NSObject, WCSessionDelegate {
     }
     
     func sendStateUpdate() {
-        guard session?.isReachable ?? false, var settings = settingsPayload() else { return }
+        updateWatchContext()
+
+        guard session?.isReachable ?? false,
+              var settings = settingsPayload() else { return }
         settings["message_type"] = "settings_update"
 
         session?.sendMessage(settings, replyHandler: nil, errorHandler: { _ in
             self.log.info("Unable to send settings update to watch")
         })
+    }
+
+    /// Application context is queued when the watch is unreachable and applied
+    /// in the background, so units and the station reach the watch without
+    /// opening the watch app.
+    private func updateWatchContext() {
+        guard let session else { return }
+
+        var context: [String: Any] = [:]
+        if let data = TideUsageProfile.load().encodedData {
+            context["usage_profile"] = data
+        }
+        if let settings = settingsPayload() {
+            context.merge(settings) { _, new in new }
+            context["message_type"] = "settings_update"
+        }
+        guard !context.isEmpty else { return }
+
+        do {
+            try session.updateApplicationContext(context)
+        } catch {
+            log.info("Unable to update watch context: \(error.localizedDescription)")
+        }
     }
 
     /// The watch needs plain preference values, not the Settings bundle's

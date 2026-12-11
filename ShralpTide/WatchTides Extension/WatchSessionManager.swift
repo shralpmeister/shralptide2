@@ -67,11 +67,25 @@ import WatchKit
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        guard let data = applicationContext["usage_profile"] as? Data else { return }
-        TideUsageProfile.merge(from: data)
-        NSLog("Merged usage profile from iPhone")
+        var needsRefresh = false
+
+        if applicationContext["message_type"] as? String == "settings_update" {
+            ConfigHelper.sharedInstance.provision(message: applicationContext)
+            NSLog("Processed settings update from iPhone context")
+            needsRefresh = true
+        }
+
+        if let data = applicationContext["usage_profile"] as? Data {
+            TideUsageProfile.merge(from: data)
+            NSLog("Merged usage profile from iPhone")
+            needsRefresh = true
+        }
+
+        guard needsRefresh else { return }
         DispatchQueue.main.async {
-            ExtensionDelegate.shared.refreshComplications()
+            let delegate = ExtensionDelegate.shared
+            delegate.checkAndRefreshTides()
+            delegate.refreshComplications()
         }
     }
 }
