@@ -75,6 +75,14 @@ struct ShralpTideApp: App {
                     self.watchSessionMgr.sendUsageProfile()
                     TideGlanceRefresh.schedule()
 
+                    #if DEBUG
+                    // Lets a debug launch rehearse the upgrade path:
+                    // devicectl ... -- -resetWhatsNew
+                    if ProcessInfo.processInfo.arguments.contains("-resetWhatsNew") {
+                        whatsNewSeenID = ""
+                    }
+                    #endif
+
                     if !hasLaunchedBefore {
                         hasLaunchedBefore = true
 
