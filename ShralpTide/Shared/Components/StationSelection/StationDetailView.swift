@@ -8,6 +8,10 @@
 import MapKit
 import SwiftUI
 
+extension Notification.Name {
+    static let tideStationSelected = Notification.Name("tideStationSelected")
+}
+
 struct StationDetailView: View {
     @Environment(\.appStateInteractor) private var interactor: AppStateInteractor
     @Environment(\.watchSessionManager) private var watchSession: WatchSessionManager
@@ -67,6 +71,10 @@ struct StationDetailView: View {
                     }
                     interactor.updateState(appState: appState, settings: config.settings)
                     watchSession.sendStateUpdate()
+                    NotificationCenter.default.post(
+                        name: .tideStationSelected,
+                        object: selectedLocation.title
+                    )
                     activeSheet = nil
                 }) {
                     Text("Select Station")

@@ -24,6 +24,7 @@ struct FirstRunStationPicker: View {
     @State private var isLoading = true
     @State private var browseActiveSheet: ActiveSheet?
     @State private var browseInitialSelection: String?
+    @State private var browseSelectedStation = false
 
     let onComplete: () -> Void
 
@@ -77,6 +78,9 @@ struct FirstRunStationPicker: View {
             if isLoading {
                 isLoading = false
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .tideStationSelected)) { _ in
+            browseSelectedStation = true
         }
         .sheet(item: $browseActiveSheet, onDismiss: browseDidDismiss) { _ in
             RegionSelectionView(activeSheet: $browseActiveSheet)
@@ -215,12 +219,13 @@ struct FirstRunStationPicker: View {
 
     private func openBrowse() {
         browseInitialSelection = currentAppStationName() ?? Self.defaultStation
+        browseSelectedStation = false
         browseActiveSheet = .list
     }
 
     private func browseDidDismiss() {
         guard let current = currentAppStationName() else { return }
-        guard current != browseInitialSelection else { return }
+        guard browseSelectedStation || current != browseInitialSelection else { return }
 
         removeDefaultIfNeeded(current)
         interactor.updateState(appState: appState, settings: config.settings)
