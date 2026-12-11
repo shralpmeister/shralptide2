@@ -7,7 +7,7 @@
 import Foundation
 import SwiftUI
 
-class UserSettings: ObservableObject {
+class UserSettings: ObservableObject, Equatable {
     @Published var unitsPref: String
     @Published var daysPref: Int
     @Published var showsCurrentsPref: Bool

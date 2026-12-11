@@ -96,7 +96,11 @@ class ConfigHelper: ObservableObject {
         // Replace the settings object rather than mutating it. Settings is a
         // reference type, so mutating its properties does not fire the
         // ConfigHelper @Published publisher that recalculates the tide.
-        self.settings = UserSettings(
+        //
+        // Only replace it when a value changed: writing the glance snapshot
+        // also posts the defaults change notification, and publishing on
+        // every notification would loop back into another state update.
+        let updated = UserSettings(
             unitsPref: groupDefaults.string(forKey: ConfigKeys.units)!,
             daysPref: groupDefaults.value(forKey: ConfigKeys.days) == nil
                 ? 5
@@ -104,6 +108,10 @@ class ConfigHelper: ObservableObject {
             showsCurrentsPref: groupDefaults.bool(forKey: ConfigKeys.currents),
             legacyMode: groupDefaults.bool(forKey: ConfigKeys.legacy)
         )
+
+        if updated != settings {
+            settings = updated
+        }
 
         self.log.info("Setting daysPref to \(self.settings.daysPref)")
         self.log.info("Setting currentsPref to \(self.settings.showsCurrentsPref ? "YES" : "NO")")
