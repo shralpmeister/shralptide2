@@ -69,13 +69,7 @@ class WatchSessionManager: NSObject, WCSessionDelegate {
     {
         if let request = message["request"] as! String? {
             if request == "provision" {
-                if let state = appState {
-                    var settings = state.config.settingsDict as! Dictionary<String, Any>
-                    settings["selected_station"] = state.tides[state.locationPage].stationName
-                    settings["favorite_locations"] = state.tides.map { $0.stationName }
-                    if let data = TideUsageProfile.load().encodedData {
-                        settings["usage_profile"] = data
-                    }
+                if let settings = settingsPayload() {
                     replyHandler(settings)
                 }
             }
@@ -83,21 +77,33 @@ class WatchSessionManager: NSObject, WCSessionDelegate {
     }
     
     func sendStateUpdate() {
-        if let state = appState {
-            if session?.isReachable ?? false {
-                var settings = state.config.settingsDict as! Dictionary<String, Any>
-                settings["selected_station"] = state.tides[state.locationPage].stationName
-                settings["favorite_locations"] = state.tides.map { $0.stationName }
-                settings["message_type"] = "settings_update"
-                if let data = TideUsageProfile.load().encodedData {
-                    settings["usage_profile"] = data
-                }
-                
-                session?.sendMessage(settings, replyHandler: nil, errorHandler: { error in
-                    self.log.info("Unable to send settings update to watch")
-                })
-            }
+        guard session?.isReachable ?? false, var settings = settingsPayload() else { return }
+        settings["message_type"] = "settings_update"
+
+        session?.sendMessage(settings, replyHandler: nil, errorHandler: { _ in
+            self.log.info("Unable to send settings update to watch")
+        })
+    }
+
+    /// The watch needs plain preference values, not the Settings bundle's
+    /// specification dictionary.
+    private func settingsPayload() -> [String: Any]? {
+        guard let state = appState,
+              state.tides.indices.contains(state.locationPage) else { return nil }
+
+        var settings: [String: Any] = [
+            "units_preference": state.config.settings.unitsPref,
+            "days_preference": state.config.settings.daysPref,
+            "currents_preference": state.config.settings.showsCurrentsPref,
+            "legacy_data": state.config.settings.legacyMode,
+            "selected_station": state.tides[state.locationPage].stationName,
+            "favorite_locations": state.tides.map { $0.stationName },
+        ]
+
+        if let data = TideUsageProfile.load().encodedData {
+            settings["usage_profile"] = data
         }
+        return settings
     }
 
     /** Called when the session can no longer be used to modify or add any new transfers and, all interactive messages will be cancelled, but delegate callbacks for background transfers can still occur. This will happen when the selected watch is being changed. */

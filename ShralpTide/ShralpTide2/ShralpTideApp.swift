@@ -43,6 +43,7 @@ struct ShralpTideApp: App {
                 .environmentObject(appState)
                 .onReceive(appState.config.$settings) { newValue in
                     appStateInteractor.updateState(appState: appState, settings: newValue)
+                    watchSessionMgr.sendStateUpdate()
                 }
                 .onOpenURL { self.setLocation($0) }
                 .onReceive(
@@ -52,6 +53,10 @@ struct ShralpTideApp: App {
                 ) { _ in
                     TideUsageProfile.recordAppOpen()
                     watchSessionMgr.sendUsageProfile()
+
+                    // Settings live in the shared defaults and may have changed
+                    // in the Settings app while this process was suspended.
+                    appState.config.reload()
 
                     let startDate = self.appState.tides[appState.locationPage].startTime!
                     if Calendar.current.isDateInYesterday(startDate) {

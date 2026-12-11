@@ -66,6 +66,13 @@ class ConfigHelper: ObservableObject {
         }
     }
 
+    /// Re-read the shared preferences. The Settings app writes to the app
+    /// group while this process is suspended, so the change notification does
+    /// not fire here on its own.
+    func reload() {
+        try? setupByPreferences()
+    }
+
     @objc func setupByPreferences() throws {
         migrateUserDefaults()
         let groupDefaults = UserDefaults(suiteName: suiteName)!
