@@ -60,8 +60,10 @@ struct StationDetailView: View {
                 Button(action: {
                     if config.settings.legacyMode {
                         interactor.addFavoriteLegacyLocation(name: selectedLocation.title!)
+                        interactor.setSelectedLegacyLocation(name: selectedLocation.title!)
                     } else {
                         interactor.addFavoriteStandardLocation(name: selectedLocation.title!)
+                        interactor.setSelectedStandardLocation(name: selectedLocation.title!)
                     }
                     interactor.updateState(appState: appState, settings: config.settings)
                     watchSession.sendStateUpdate()
