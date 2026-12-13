@@ -33,6 +33,12 @@ struct PadContentView: View {
                     FavoritesListView(isShowing: $isPopoverShowing)
                         .environmentObject(self.appState)
                         .environmentObject(self.config)
+                        .frame(
+                            minWidth: 340,
+                            idealWidth: 380,
+                            minHeight: 480,
+                            idealHeight: 600
+                        )
                 }
                 Text(
                     appState.tides.count > 0 ? appState.tides[appState.locationPage].shortLocationName : ""
@@ -49,6 +55,16 @@ struct PadContentView: View {
         }
         .onAppear {
             isFirstLaunch = false
+
+            #if DEBUG
+            // Lets a debug launch show the popover for layout checks:
+            // simctl launch ... -showLocationPopover
+            if ProcessInfo.processInfo.arguments.contains("-showLocationPopover") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                    isPopoverShowing = true
+                }
+            }
+            #endif
         }
         .preferredColorScheme(.dark)
     }
