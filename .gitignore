@@ -44,3 +44,6 @@ playground.xcworkspace
 docs/_site/
 docs/.jekyll-cache/
 docs/.sass-cache/
+
+# macOS
+.DS_Store

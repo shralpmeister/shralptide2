@@ -1,3 +1,8 @@
+---
+layout: default
+title: What's new
+description: How to set up Siri shortcuts, Lock Screen widgets, and watch complications in ShralpTide 4.2.
+---
 # What's new
 
 ## Getting started

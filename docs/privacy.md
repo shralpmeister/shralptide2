@@ -1,3 +1,8 @@
+---
+layout: default
+title: Privacy Policy
+description: ShralpTide's privacy policy.
+---
 Privacy Policy
 --------------
 ShralpTide 2 runs self contained on your iOS and Apple Watch devices. It does not

@@ -1,3 +1,8 @@
+---
+layout: default
+title: Release notes
+description: What changed in ShralpTide 4.2.0.
+---
 # Release notes
 
 ## 4.2.0

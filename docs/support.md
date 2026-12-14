@@ -1,3 +1,8 @@
+---
+layout: default
+title: Support
+description: How to get help with ShralpTide.
+---
 Support
 -------
 
